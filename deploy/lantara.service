@@ -1,0 +1,18 @@
+# Salin ke /etc/systemd/system/lantara.service lalu: sudo systemctl enable --now lantara
+[Unit]
+Description=Laga Nalar Lantara (CBT LKPT 2026)
+After=network.target
+
+[Service]
+Type=simple
+User=lantara
+WorkingDirectory=/opt/lantara
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server.js
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,153 @@
+/* Laga Nalar Lantara — dasar visual bersama
+   Palet diturunkan dari identitas LKPT 2026: nila (navy), jingga, emas, kertas krem. */
+@font-face { font-family: 'Jakarta'; src: url('../fonts/jakarta.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Jakarta'; src: url('../fonts/jakarta-ext.woff2') format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; src: url('../fonts/barlow-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('../fonts/barlow-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('../fonts/barlow-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('../fonts/barlow-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Lontara'; src: url('../fonts/lontara.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Mono'; src: url('../fonts/mono.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --nila: #22134f;
+  --nila-2: #2e1d66;
+  --nila-3: #4a3a86;
+  --nila-ink: #1a0f3d;
+  --jingga: #f2761c;
+  --jingga-2: #d95f0a;
+  --emas: #fba51a;
+  --emas-muda: #ffe2a8;
+  --kertas: #f7f0e3;
+  --kertas-2: #efe4cf;
+  --kertas-3: #e4d5b9;
+  --putih: #fffdf8;
+  --hijau: #1f7a4d;
+  --hijau-muda: #d9efe2;
+  --merah: #b8321f;
+  --merah-muda: #f8ddd6;
+  --teks: #22134f;
+  --teks-2: #5b5378;
+  --teks-3: #8a83a3;
+  --garis: rgba(34, 19, 79, .16);
+  --garis-kuat: #22134f;
+  --bayang: 3px 3px 0 var(--nila);
+  --bayang-lg: 5px 5px 0 var(--nila);
+  --r: 8px;
+  --r-lg: 14px;
+  --font: 'Jakarta', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Barlow', 'Arial Narrow', 'Jakarta', sans-serif;
+  --mono: 'Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.55; color: var(--teks);
+  background-color: var(--kertas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .07 0 0 0 0 .31 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--jingga-2); text-underline-offset: 3px; }
+::selection { background: var(--emas); color: var(--nila); }
+:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.display { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+.eyebrow { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--jingga-2); }
+.lontara { font-family: 'Lontara', serif; letter-spacing: .08em; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--teks-2); }
+.small { font-size: 13px; }
+
+/* ornamen belah ketupat "sulapa eppa" */
+.sulapa { width: 12px; height: 12px; border: 2px solid currentColor; transform: rotate(45deg); display: inline-block; position: relative; flex: none; }
+.sulapa::after { content: ''; position: absolute; inset: 2px; background: currentColor; }
+.rule { display: flex; align-items: center; gap: 10px; color: var(--jingga); }
+.rule::before, .rule::after { content: ''; height: 2px; flex: 1; background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 14px); opacity: .7; }
+
+/* tombol */
+.btn {
+  --bg: var(--putih); --fg: var(--nila);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 18px; border: 2px solid var(--nila); border-radius: var(--r);
+  background: var(--bg); color: var(--fg); font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer;
+  box-shadow: var(--bayang); transition: transform .12s var(--ease), box-shadow .12s var(--ease), background .15s;
+  user-select: none; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--nila); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--nila); }
+.btn[disabled], .btn.is-disabled { opacity: .5; pointer-events: none; box-shadow: none; }
+.btn-primary { --bg: var(--jingga); --fg: #fff; }
+.btn-primary:hover { --bg: var(--jingga-2); }
+.btn-dark { --bg: var(--nila); --fg: #fff; }
+.btn-gold { --bg: var(--emas); --fg: var(--nila); }
+.btn-ghost { box-shadow: none; border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: rgba(34, 19, 79, .07); box-shadow: none; transform: none; }
+.btn-danger { --bg: var(--merah); --fg: #fff; }
+.btn-ok { --bg: var(--hijau); --fg: #fff; }
+.btn-sm { min-height: 34px; padding: 5px 12px; font-size: 13px; box-shadow: 2px 2px 0 var(--nila); }
+.btn-lg { min-height: 54px; padding: 12px 26px; font-size: 17px; }
+.btn-block { width: 100%; }
+.btn .kbd { font-family: var(--mono); font-size: 11px; opacity: .7; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+
+/* kartu */
+.card { background: var(--putih); border: 2px solid var(--nila); border-radius: var(--r-lg); box-shadow: var(--bayang-lg); }
+.card-pad { padding: 22px; }
+.panel { background: var(--putih); border: 1.5px solid var(--garis); border-radius: var(--r-lg); }
+
+/* form */
+.field { display: grid; gap: 6px; margin-bottom: 14px; }
+.field > span, .label { font-weight: 700; font-size: 13px; letter-spacing: .02em; }
+.input, .select, .textarea {
+  width: 100%; min-height: 46px; padding: 10px 14px; border: 2px solid var(--nila); border-radius: var(--r);
+  background: #fff; outline: none; transition: box-shadow .15s, border-color .15s;
+}
+.textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.input:focus, .select:focus, .textarea:focus { box-shadow: 0 0 0 4px rgba(251, 165, 26, .45); }
+.input.big { font-family: var(--mono); font-size: 22px; letter-spacing: .12em; text-transform: uppercase; min-height: 56px; }
+.hint { font-size: 12.5px; color: var(--teks-2); }
+.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--jingga); flex: none; }
+
+/* lencana */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1.5px solid currentColor; line-height: 1.4; white-space: nowrap; }
+.chip-nila { color: var(--nila); }
+.chip-jingga { color: var(--jingga-2); background: #fff1e5; }
+.chip-emas { color: #8a5a00; background: var(--emas-muda); border-color: #e3a12b; }
+.chip-hijau { color: var(--hijau); background: var(--hijau-muda); }
+.chip-merah { color: var(--merah); background: var(--merah-muda); }
+.chip-abu { color: var(--teks-2); background: var(--kertas-2); border-color: transparent; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* toast & modal */
+.toasts { position: fixed; z-index: 90; left: 50%; bottom: 22px; transform: translateX(-50%); display: grid; gap: 8px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+.toast { pointer-events: auto; background: var(--nila); color: #fff; padding: 12px 16px; border-radius: var(--r); box-shadow: 3px 3px 0 var(--jingga); font-weight: 600; font-size: 14px; animation: toast-in .25s var(--ease); display: flex; gap: 10px; align-items: flex-start; }
+.toast.warn { background: #6b3a00; box-shadow: 3px 3px 0 var(--emas); }
+.toast.err { background: var(--merah); box-shadow: 3px 3px 0 var(--nila); }
+.toast.ok { background: var(--hijau); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } }
+
+.modal-wrap { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(26, 15, 61, .55); animation: fade .2s; }
+.modal { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--putih); border: 2px solid var(--nila); border-radius: var(--r-lg); box-shadow: 6px 6px 0 var(--jingga); animation: pop .25s var(--ease); }
+.modal-lg { width: min(860px, 100%); }
+.modal header { padding: 18px 22px 0; }
+.modal h3 { margin: 0; font-family: var(--display); font-size: 28px; text-transform: uppercase; line-height: 1; }
+.modal .body { padding: 14px 22px; }
+.modal footer { padding: 14px 22px 20px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+.spin { width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; display: inline-block; flex: none; }
+@keyframes rot { to { transform: rotate(360deg); } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

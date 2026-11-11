@@ -1,0 +1,14 @@
+﻿{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Jalankan Lantara",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/server.js",
+      "runtimeArgs": ["--disable-warning=ExperimentalWarning"],
+      "env": { "PORT": "3000" },
+      "console": "integratedTerminal"
+    }
+  ]
+}

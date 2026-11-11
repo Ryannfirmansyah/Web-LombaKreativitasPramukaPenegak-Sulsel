@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal Lomba · LKPT 2026</title>
+<meta name="description" content="Portal Lomba Kreativitas Pramuka Penegak (LKPT) 2026 — Laga Nalar Lantara, Parade Dance Semaphore, Tari Kreasi, Scoutpreneur, Presentasi Budaya, dan Poster Digital. Racana Putra Putri Hasanuddin.">
+<meta name="theme-color" content="#22134f">
+<link rel="icon" href="/assets/img/favicon.png?v={{V}}">
+<link rel="preload" href="/assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/base.css?v={{V}}">
+<link rel="stylesheet" href="/assets/css/peserta.css?v={{V}}">
+<link rel="stylesheet" href="/assets/css/portal.css?v={{V}}">
+</head>
+<body class="landing">
+<div class="topstrip">
+  <div class="wrap topstrip-in">
+    <span>LKPT 2026 · Racana Putra Putri Hasanuddin · Gudep 11.075–11.076 Unhas</span>
+    <span class="lontara" aria-hidden="true">ᨒᨁ ᨊᨒ ᨒᨈᨑ</span>
+  </div>
+</div>
+
+<header class="wrap nav">
+  <a class="brand" href="/">
+    <img src="/assets/img/logo-192.png?v={{V}}" width="44" height="44" alt="Logo LKPT 2026">
+    <span><b>Portal Lomba LKPT 2026</b><small>Racana Putra Putri Hasanuddin</small></span>
+  </a>
+  <a class="btn btn-sm btn-ghost" href="#cabang">Cabang lomba</a>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Lomba Kreativitas Pramuka Penegak</p>
+      <h1 class="display hero-title">Portal<br>Lomba <span>LKPT 2026</span></h1>
+      <p class="hero-lead">Satu pintu untuk enam cabang lomba. Pembina masuk dengan kode akses pangkalan untuk mengunggah berkas pendaftaran, mengumpulkan karya, dan mengelola peserta; peserta Laga Nalar Lantara masuk dengan kode pada kartu peserta. Jumlah like karya dipantau panitia langsung dari sistem, jadi tidak perlu dilaporkan manual.</p>
+
+      <div class="jadwal" id="jadwal" aria-live="polite">
+        <div class="jadwal-head">
+          <span class="sulapa" aria-hidden="true"></span>
+          <span id="jadwalLabel">Memuat jadwal…</span>
+        </div>
+        <div class="hitung" id="hitung" hidden>
+          <div><b id="hH">00</b><span>hari</span></div>
+          <div><b id="hJ">00</b><span>jam</span></div>
+          <div><b id="hM">00</b><span>menit</span></div>
+          <div><b id="hD">00</b><span>detik</span></div>
+        </div>
+        <p class="jadwal-sub" id="jadwalSub"></p>
+      </div>
+
+      <ul class="fakta">
+        <li><b>6</b><span>cabang lomba</span></li>
+        <li><b id="fSoal">100</b><span>soal CBT Lantara</span></li>
+        <li><b id="fDurasi">60</b><span>menit, serentak</span></li>
+        <li><b>Top <span id="fTop">8</span></b><span>akumulasi pangkalan</span></li>
+      </ul>
+    </div>
+
+    <div class="hero-login">
+      <form class="card login" id="login" autocomplete="off" novalidate>
+        <img class="login-badge" src="/assets/img/logo-192.png?v={{V}}" width="96" height="96" alt="">
+        <p class="eyebrow">Masuk</p>
+        <h2 class="display">Punya kode & PIN?</h2>
+        <p class="muted small">Pembina memakai <b>kode akses pangkalan</b> (contoh PK003) yang diberikan narahubung setelah pembayaran. Peserta Laga Nalar Lantara memakai <b>kode peserta</b> (contoh LN00301).</p>
+        <label class="field">
+          <span>Kode pangkalan / kode peserta</span>
+          <input class="input big" id="kode" name="kode" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="PK003 atau LN00301" maxlength="16" required>
+        </label>
+        <label class="field">
+          <span>PIN (6 angka)</span>
+          <div class="pin-wrap">
+            <input class="input big" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="••••••" maxlength="6" required>
+            <button class="pin-eye" type="button" id="pinEye" aria-label="Tampilkan PIN">lihat</button>
+          </div>
+        </label>
+        <p class="form-err" id="loginErr" role="alert" hidden></p>
+        <button class="btn btn-primary btn-lg btn-block" id="loginBtn" type="submit">Masuk</button>
+        <p class="hint center">Akun peserta hanya aktif di satu perangkat. Akun pangkalan boleh dipakai di beberapa perangkat.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="wrap daftar" id="pendaftaran" aria-labelledby="daftarJudul">
+    <div class="rule"><span class="sulapa"></span></div>
+    <h2 class="display sec-title" id="daftarJudul">Alur pendaftaran</h2>
+    <p class="muted">Berkas pendaftaran cukup diunggah <b>satu kali per pangkalan</b> dan berlaku untuk semua cabang yang diikuti.</p>
+    <ol class="daftar-steps">
+      <li><b>Isi Google Form</b><span>penjaringan awal</span></li>
+      <li><b>Gabung grup WhatsApp</b><span>calon peserta</span></li>
+      <li><b>Terima juklak &amp; juknis</b><span>dibagikan di grup WA</span></li>
+      <li><b>Unduh kelengkapan berkas</b><span>dari juklak</span></li>
+      <li><b>Lakukan pembayaran</b><span>sesuai juklak</span></li>
+      <li><b>Kirim bukti bayar</b><span>ke narahubung di juklak</span></li>
+      <li><b>Terima kode akses</b><span>untuk masuk ke web ini</span></li>
+      <li><b>Unggah berkas di web</b><span>satu kali, semua cabang</span></li>
+      <li class="akhir"><b>Terdaftar sebagai peserta</b><span>setelah berkas diverifikasi</span></li>
+    </ol>
+  </section>
+
+  <section class="wrap cabang" id="cabang" aria-labelledby="cabangJudul">
+    <div class="rule"><span class="sulapa"></span></div>
+    <h2 class="display sec-title" id="cabangJudul">Enam cabang lomba</h2>
+    <p class="muted">Ketuk cabang untuk membaca ketentuan lengkap sesuai juknis. Cabang yang tidak diikuti pangkalan Anda akan terkunci di portal.</p>
+    <div class="cabang-grid" id="cabangGrid"><p class="muted">Memuat…</p></div>
+  </section>
+
+  <section class="wrap alur" aria-labelledby="alurJudul">
+    <div class="rule"><span class="sulapa"></span></div>
+    <h2 class="display sec-title" id="alurJudul">Alur Laga Nalar Lantara</h2>
+    <ol class="alur-list">
+      <li>
+        <span class="alur-no">01</span>
+        <h3>Penyisihan online</h3>
+        <p>8–12 anggota Penegak per pangkalan mengerjakan soal secara individu, di waktu yang sama. Akun dibuka dan ditutup otomatis pada detik yang sama.</p>
+      </li>
+      <li>
+        <span class="alur-no">02</span>
+        <h3>Top 8 Accumulation</h3>
+        <p>Delapan nilai tertinggi tiap pangkalan dijumlahkan menjadi Skor Total Pangkalan, sehingga adil bagi pangkalan yang mengirim 8 maupun 12 orang.</p>
+      </li>
+      <li>
+        <span class="alur-no">03</span>
+        <h3>Gelanggang Nalar</h3>
+        <p>Pangkalan terbaik mengutus 3 orang ke final tatap muka: Estafet Pengetahuan, Kotak Pandora Literasi, dan Lelang Poin. Nilai online tidak dibawa.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap tertib" id="tata-tertib" aria-labelledby="tertibJudul">
+    <div class="tertib-card card">
+      <div>
+        <p class="eyebrow">Sistem kehormatan</p>
+        <h2 class="display sec-title" id="tertibJudul">Tata tertib Lantara</h2>
+        <blockquote class="darma">“Bertanggung jawab dan dapat dipercaya.”<cite>Dasa Darma Pramuka, butir 9</cite></blockquote>
+      </div>
+      <ol class="tertib-list">
+        <li>Kerjakan sendiri. Jangan membuka buku, mesin pencari, atau meminta bantuan orang lain.</li>
+        <li>Tahap penyisihan tidak diawasi lewat Zoom. Sebelum mulai, peserta mencentang pernyataan bahwa ia mengerjakan dengan jujur.</li>
+        <li>Masuk ke ruang tunggu paling lambat 15 menit sebelum mulai. Pastikan baterai dan kuota cukup.</li>
+        <li>Jawaban tersimpan otomatis. Bila koneksi putus, lanjutkan saja; jawaban dikirim begitu tersambung lagi.</li>
+        <li>Saat waktu habis, ujian ditutup dan jawaban terkirim otomatis.</li>
+        <li>Perpindahan aplikasi atau tab tercatat oleh sistem sebagai bahan pertimbangan panitia.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span id="kontak">Sekretariat LKPT 2026</span>
+    <span>© 2026 Racana Putra Putri Hasanuddin</span>
+  </div>
+</footer>
+
+<script src="/assets/js/common.js?v={{V}}"></script>
+<script src="/assets/js/beranda.js?v={{V}}"></script>
+</body>
+</html>

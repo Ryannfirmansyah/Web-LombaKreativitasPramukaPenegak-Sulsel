@@ -1,0 +1,12 @@
+[
+ {"no":1,"kategori":"Kepramukaan","tingkat":"Mudah","teks":"Warna dasar seragam Pramuka Penegak putra adalah …","opsi":["Hijau tua","Cokelat muda dan cokelat tua","Biru dongker","Putih"],"kunci":1},
+ {"no":2,"kategori":"Kepramukaan","tingkat":"Mudah","teks":"Kegiatan berkemah dalam Pramuka bertujuan terutama untuk …","opsi":["Melatih kemandirian dan kerja sama","Mencari hadiah","Berlibur tanpa aturan","Menghindari sekolah"],"kunci":0},
+ {"no":3,"kategori":"Kepramukaan","tingkat":"Sedang","teks":"Dalam sandi Morse, huruf E dilambangkan dengan …","opsi":["·","–","··","–·"],"kunci":0},
+ {"no":4,"kategori":"Budaya & Sejarah Sulsel","tingkat":"Mudah","teks":"Pantai yang menjadi ikon Kota Makassar adalah …","opsi":["Pantai Kuta","Pantai Losari","Pantai Parangtritis","Pantai Anyer"],"kunci":1},
+ {"no":5,"kategori":"Budaya & Sejarah Sulsel","tingkat":"Mudah","teks":"Kapal layar tradisional Bugis-Makassar yang terkenal hingga mancanegara adalah …","opsi":["Jung","Pinisi","Kora-kora","Sandeq Jawa"],"kunci":1},
+ {"no":6,"kategori":"Budaya & Sejarah Sulsel","tingkat":"Sedang","teks":"Universitas Hasanuddin berada di kota …","opsi":["Parepare","Makassar","Palopo","Maros"],"kunci":1},
+ {"no":7,"kategori":"Literasi & Wawasan Kebangsaan","tingkat":"Mudah","teks":"Lambang negara Indonesia adalah …","opsi":["Garuda Pancasila","Bendera Merah Putih","Monas","Bhinneka Tunggal Ika"],"kunci":0},
+ {"no":8,"kategori":"Literasi & Wawasan Kebangsaan","tingkat":"Sedang","teks":"Bacalah bacaan, lalu tentukan ide pokoknya.","bacaan":"Kebiasaan membaca membuka wawasan. Dengan membaca, seseorang mengenal banyak hal tanpa harus mengalaminya sendiri.","opsi":["Membaca membuka wawasan","Membaca membuat lelah","Wawasan tidak penting","Pengalaman harus dialami sendiri"],"kunci":0},
+ {"no":9,"kategori":"Penalaran Logika & Umum","tingkat":"Mudah","teks":"Lanjutan deret 5, 10, 15, 20, … adalah …","opsi":["22","25","30","35"],"kunci":1},
+ {"no":10,"kategori":"Penalaran Logika & Umum","tingkat":"Sedang","teks":"Jika 3 orang menyelesaikan pekerjaan dalam 6 hari, maka 6 orang (dengan kecepatan sama) menyelesaikannya dalam … hari.","opsi":["2","3","9","12"],"kunci":1}
+]

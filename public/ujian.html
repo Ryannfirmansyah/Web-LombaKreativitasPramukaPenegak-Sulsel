@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang Ujian · Laga Nalar Lantara</title>
+<meta name="theme-color" content="#22134f">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.png?v={{V}}">
+<link rel="preload" href="/assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/base.css?v={{V}}">
+<link rel="stylesheet" href="/assets/css/peserta.css?v={{V}}">
+</head>
+<body class="exam">
+<header class="xbar">
+  <a class="xbrand" href="/" title="Beranda">
+    <img src="/assets/img/logo-192.png?v={{V}}" width="34" height="34" alt="LKPT 2026">
+    <span><b>Laga Nalar Lantara</b><small id="xMode">Penyisihan Online</small></span>
+  </a>
+  <div class="xsave" id="xsave" hidden><span class="dot"></span><span id="xsaveText">Tersimpan</span></div>
+  <div class="xright">
+    <div class="timer" id="timer" hidden aria-live="off">
+      <svg class="timer-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle id="timerArc" cx="18" cy="18" r="15.5"/></svg>
+      <span class="timer-txt mono" id="timerTxt">60:00</span>
+    </div>
+    <button class="xuser" id="xuser" type="button" hidden><span id="xuserInit">?</span></button>
+  </div>
+</header>
+
+<div class="announce" id="announce" hidden></div>
+<div class="offline" id="offline" hidden>Koneksi terputus. Jawaban tetap tersimpan di perangkat ini dan akan dikirim otomatis saat tersambung kembali.</div>
+
+<main id="app" class="app">
+  <div class="loading"><span class="spin"></span> Menyiapkan ruang ujian…</div>
+</main>
+
+<script src="/assets/js/common.js?v={{V}}"></script>
+<script src="/assets/js/ujian.js?v={{V}}"></script>
+</body>
+</html>

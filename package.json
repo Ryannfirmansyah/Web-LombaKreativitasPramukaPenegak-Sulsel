@@ -1,0 +1,16 @@
+{
+  "name": "laga-nalar-lantara",
+  "version": "1.0.0",
+  "description": "CBT Laga Nalar Lantara (Cerdas Lantara) — Tahap Penyisihan Online LKPT 2026",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "uji-beban": "node --disable-warning=ExperimentalWarning scripts/uji-beban.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/siapkan-demo.js",
+    "reset-sandi": "node --disable-warning=ExperimentalWarning scripts/reset-sandi.js"
+  }
+}

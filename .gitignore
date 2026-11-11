@@ -1,0 +1,32 @@
+# Data operasional (peserta, nilai, berkas unggahan, kunci jawaban)
+data/*
+!data/soal-simulasi.json
+!data/soal-awal.json
+!data/berkas/
+data/berkas/*
+!data/berkas/.gitkeep
+data_backup_*/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+KATA-SANDI-*.txt
+
+# Rahasia & konfigurasi lokal
+.env
+.env.*
+*.pem
+*.key
+
+# Log, paket deploy, biner
+*.log
+*.err
+*.tgz
+*.tar.gz
+_deploy/
+tools/
+node_modules/
+
+# Lainnya
+.DS_Store
+Thumbs.db

@@ -1,0 +1,158 @@
+[
+ {
+  "no": 1,
+  "kategori": "Kepramukaan",
+  "tingkat": "Mudah",
+  "teks": "Contoh soal 1 (Kepramukaan, Mudah): berapakah 2 + 3?",
+  "opsi": [
+   "4",
+   "5",
+   "6",
+   "7"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 2,
+  "kategori": "Kepramukaan",
+  "tingkat": "Sedang",
+  "teks": "Contoh soal 2 (Kepramukaan, Sedang): berapakah 3 + 4?",
+  "opsi": [
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 3,
+  "kategori": "Kepramukaan",
+  "tingkat": "Sulit",
+  "teks": "Contoh soal 3 (Kepramukaan, Sulit): berapakah 4 + 5?",
+  "opsi": [
+   "8",
+   "9",
+   "10",
+   "11"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 4,
+  "kategori": "Budaya & Sejarah Sulsel",
+  "tingkat": "Mudah",
+  "teks": "Contoh soal 4 (Budaya & Sejarah Sulsel, Mudah): berapakah 5 + 6?",
+  "opsi": [
+   "10",
+   "11",
+   "12",
+   "13"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 5,
+  "kategori": "Budaya & Sejarah Sulsel",
+  "tingkat": "Sedang",
+  "teks": "Contoh soal 5 (Budaya & Sejarah Sulsel, Sedang): berapakah 6 + 7?",
+  "opsi": [
+   "12",
+   "13",
+   "14",
+   "15"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 6,
+  "kategori": "Budaya & Sejarah Sulsel",
+  "tingkat": "Sulit",
+  "teks": "Contoh soal 6 (Budaya & Sejarah Sulsel, Sulit): berapakah 7 + 8?",
+  "opsi": [
+   "14",
+   "15",
+   "16",
+   "17"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 7,
+  "kategori": "Literasi & Wawasan Kebangsaan",
+  "tingkat": "Mudah",
+  "teks": "Contoh soal 7 (Literasi & Wawasan Kebangsaan, Mudah): berapakah 8 + 9?",
+  "opsi": [
+   "16",
+   "17",
+   "18",
+   "19"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 8,
+  "kategori": "Literasi & Wawasan Kebangsaan",
+  "tingkat": "Sedang",
+  "teks": "Contoh soal 8 (Literasi & Wawasan Kebangsaan, Sedang): berapakah 9 + 10?",
+  "opsi": [
+   "18",
+   "19",
+   "20",
+   "21"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 9,
+  "kategori": "Literasi & Wawasan Kebangsaan",
+  "tingkat": "Sulit",
+  "teks": "Contoh soal 9 (Literasi & Wawasan Kebangsaan, Sulit): berapakah 10 + 11?",
+  "opsi": [
+   "20",
+   "21",
+   "22",
+   "23"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 10,
+  "kategori": "Penalaran Logika & Umum",
+  "tingkat": "Mudah",
+  "teks": "Contoh soal 10 (Penalaran Logika & Umum, Mudah): berapakah 11 + 12?",
+  "opsi": [
+   "22",
+   "23",
+   "24",
+   "25"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 11,
+  "kategori": "Penalaran Logika & Umum",
+  "tingkat": "Sedang",
+  "teks": "Contoh soal 11 (Penalaran Logika & Umum, Sedang): berapakah 12 + 13?",
+  "opsi": [
+   "24",
+   "25",
+   "26",
+   "27"
+  ],
+  "kunci": 1
+ },
+ {
+  "no": 12,
+  "kategori": "Penalaran Logika & Umum",
+  "tingkat": "Sulit",
+  "teks": "Contoh soal 12 (Penalaran Logika & Umum, Sulit): berapakah 13 + 14?",
+  "opsi": [
+   "26",
+   "27",
+   "28",
+   "29"
+  ],
+  "kunci": 1
+ }
+]
