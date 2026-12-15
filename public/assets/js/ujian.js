@@ -49,7 +49,7 @@
     catch (e) { if (!handleAuth(e)) fail('Server tidak dapat dihubungi', 'Periksa koneksi internet Anda lalu muat ulang halaman.', [h('button.btn.btn-primary', { onclick: () => location.reload() }, 'Muat ulang')]); return; }
     const me = S.me;
     $('#xuser').hidden = false; $('#xuserInit').textContent = initials(me.peserta.nama);
-    $('#xMode').textContent = me.mode === 'simulasi' ? 'Mode simulasi' : 'Penyisihan Online';
+    $('#xMode').textContent = me.mode === 'simulasi' ? 'Mode simulasi' : 'Babak Final';
     if (me.mode === 'simulasi') document.body.classList.add('is-simulasi');
     showAnnouncement(me.pengumuman);
     S.mulai = me.mulai; S.berakhir = me.berakhir;
@@ -147,7 +147,7 @@
       Object.assign(m, { mulai: d.mulai, berakhir: d.berakhir, lobi: d.lobi, fase: d.fase });
       if (d.durasi != null) m.durasi = d.durasi;
       if (d.jumlahSoal != null) m.jumlahSoal = d.jumlahSoal;
-      if (d.mode && d.mode !== m.mode) { m.mode = d.mode; $('#xMode').textContent = d.mode === 'simulasi' ? 'Mode simulasi' : 'Penyisihan Online'; document.body.classList.toggle('is-simulasi', d.mode === 'simulasi'); }
+      if (d.mode && d.mode !== m.mode) { m.mode = d.mode; $('#xMode').textContent = d.mode === 'simulasi' ? 'Mode simulasi' : 'Babak Final'; document.body.classList.toggle('is-simulasi', d.mode === 'simulasi'); }
       S.mulai = d.mulai; S.berakhir = d.berakhir;
       const info = $('#infoSoal'); if (info) info.textContent = `${m.jumlahSoal} soal · ${Math.round(m.durasi)} menit`;
       showAnnouncement(d.pengumuman);
@@ -468,7 +468,7 @@
         h('div', h('small', 'Soal dijawab'), h('b', `${hasil.dijawab ?? '-'} / ${S.me.jumlahSoal}`)),
         hasil.skor !== undefined ? h('div', h('small', 'Skor'), h('b', hasil.skor)) : null,
         hasil.skor !== undefined ? h('div', h('small', 'Benar · Salah · Kosong'), h('b', `${hasil.benar} · ${hasil.salah} · ${hasil.kosong}`)) : null),
-      h('p.muted', S.me.mode === 'simulasi' ? 'Ini sesi simulasi untuk mencoba platform; nilainya tidak dihitung.' : `Skor pangkalan = jumlah ${S.me.topN} nilai tertinggi anggotanya. Hasil diumumkan resmi oleh panitia, dan ${S.me.finalis} pangkalan teratas maju ke Gelanggang Nalar.`),
+      h('p.muted', S.me.mode === 'simulasi' ? 'Ini sesi simulasi untuk mencoba platform; nilainya tidak dihitung.' : `Skor pangkalan = jumlah ${S.me.topN} nilai tertinggi anggotanya. Peringkat dan hasil akhir diumumkan panitia di layar.`),
       h('div.row-gap', h('button.btn', { type: 'button', onclick: async () => { await api('POST', '/api/keluar', {}).catch(() => {}); location.href = '/'; } }, 'Keluar'))));
     if (auto) toast('Waktu habis. Jawaban terkirim otomatis.', 'ok', 5000);
   }

@@ -10,7 +10,7 @@ import os from 'node:os';
 import { openDb, Store, DEFAULTS } from './src/db.js';
 import { Exam, statusInfo } from './src/exam.js';
 import { reduce, publicView, newState, totals, DEFAULT_KONTEN } from './src/final.js';
-import { LOMBA, LOMBA_MAP, KATEGORI_LABEL, BERKAS_FORMAT, BERKAS_MAKS, BERKAS_UMUM, BERKAS_SEMUA, berkasUntuk, defaultCfg, parseIg, validasiKarya, hitungKata, captionSiap } from './src/lomba.js';
+import { LOMBA, LOMBA_MAP, KATEGORI_LABEL, BERKAS_FORMAT, BERKAS_MAKS, BERKAS_UMUM, BERKAS_SEMUA, berkasUntuk, BERKAS_FINAL, BERKAS_FINAL_MAKS, berkasFinalUntuk, defaultCfg, parseIg, validasiKarya, hitungKata, captionSiap } from './src/lomba.js';
 import { sniff, namaAman, slugNama, zipStore } from './src/berkas.js';
 import { ambilLike } from './src/ig.js';
 import { now, makeSigner, parseCookies, cookie, verifyPassword, hashPassword, randomPin, normKode, toCSV, parseCSV, RateLimiter } from './src/util.js';
@@ -22,6 +22,7 @@ const DATA = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 
 const db = openDb(DATA);
 const store = new Store(db, DATA);
+if (/Penyisihan/i.test(store.get('subjudul') || '')) store.set('subjudul', 'Babak Final · Ujian CBT di Lokasi');
 const exam = new Exam(store);
 const seeded = store.seedSoal(path.join(ROOT, 'data', 'soal-awal.json'), 'resmi') + store.seedSoal(path.join(ROOT, 'data', 'soal-simulasi.json'), 'simulasi');
 if (seeded) console.log(`  Bank soal awal dimuat: ${seeded} soal`);
@@ -678,7 +679,7 @@ function pkView(k) {
   const karya = db.prepare('SELECT * FROM karya WHERE pangkalan_id = ?').all(k.id).map(karyaRow);
   const cfg = cfgAll();
   return { now: now(), pangkalan: { id: k.id, nama: k.nama, gudep: k.gudep, asal: k.asal, pembina: k.pembina, kontak: k.kontak, kode: k.kode },
-    ikut: mine, lomba: lombaPublik(), karya, berkas: berkasPk(k.id), berkasJenis: berkasUntuk(mine), berkasInfo: { format: BERKAS_FORMAT, maks: BERKAS_MAKS },
+    ikut: mine, lomba: lombaPublik(), karya, berkas: berkasPk(k.id), berkasJenis: berkasUntuk(mine), berkasInfo: { format: BERKAS_FORMAT, maks: BERKAS_MAKS }, berkasFinal: berkasFinalUntuk(mine), finalTutup: finalTutup(),
     adm: admPk(k), minLike: Object.fromEntries(LOMBA.filter((l) => !l.cbt).map((l) => [l.slug, cfg[l.slug].min_like])),
     lantara: mine.includes('lantara') ? lantaraInfo(k) : null, kontakPanitia: store.get('kontak'), pengumuman: store.get('pengumuman') };
 }
@@ -746,11 +747,14 @@ route('DELETE', '/api/pk/peserta/:id', (req, res, { params }) => {
 // =====================================================================
 const BERKAS_DIR = path.join(DATA, 'berkas');
 fs.mkdirSync(BERKAS_DIR, { recursive: true });
-const BERKAS_QUOTA = 120 * 1048576; // per pangkalan
+const BERKAS_QUOTA = 400 * 1048576; // per pangkalan (termasuk audio babak final)
 const BERKAS_STATUS = ['menunggu', 'sesuai', 'revisi'];
 const berkasRow = (r) => ({ id: r.id, pangkalan_id: r.pangkalan_id, jenis: r.jenis, nama_asli: r.nama_asli, mime: r.mime, ukuran: r.ukuran, status: r.status, catatan: r.catatan, diunggah: r.diunggah, diperiksa: r.diperiksa });
 const berkasPath = (r) => path.join(BERKAS_DIR, path.basename(r.file));
-function hapusFileBerkas(rows) { for (const r of rows) { try { fs.rmSync(berkasPath(r), { force: true }); } catch {} } }
+function hapusFileBerkas(rows) { for (const r of rows) { if (!r.file) continue; try { fs.rmSync(berkasPath(r), { force: true }); } catch {} } }
+const finalTutup = () => Number(store.get('berkas_final_tutup')) || 0;
+const jenisPk = (k, kode) => berkasUntuk(lombaDari(k)).find((b) => b.k === kode) || berkasFinalUntuk(lombaDari(k)).find((b) => b.k === kode);
+function cekJendelaFinal(jenis) { if (jenis.final && finalTutup() && now() > finalTutup()) err(403, 'Batas unggah berkas babak final sudah lewat. Hubungi panitia.'); }
 const namaJenis = (k) => BERKAS_SEMUA.find((b) => b.k === k)?.nama || k;
 
 // Migrasi dari versi lama (berkas per cabang) -> satu set per pangkalan. Per jenis dipilih berkas terbaik:
@@ -791,6 +795,7 @@ function berkasPk(pkId) { return qBerkasPk.all(pkId).map(berkasRow); }
 const admPk = (k) => admRingkas(k, berkasPk(k.id));
 const ukuranTotal = (pkId) => db.prepare('SELECT COALESCE(SUM(ukuran),0) AS n FROM berkas WHERE pangkalan_id = ?').get(pkId).n;
 function kirimBerkas(req, res, r, nama, dl) {
+  if (r.mime === 'text/uri-list') { res.writeHead(302, { Location: r.nama_asli, 'Cache-Control': 'no-store' }); return res.end(); }
   const f = berkasPath(r); let st; try { st = fs.statSync(f); } catch { err(410, 'Berkas hilang dari penyimpanan. Unggah ulang.'); }
   const fn = encodeURIComponent(nama || 'berkas').replace(/['()]/g, escape);
   res.writeHead(200, { 'Content-Type': r.mime || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': 'private, no-store', 'Content-Disposition': `${dl ? 'attachment' : 'inline'}; filename*=UTF-8''${fn}` });
@@ -799,7 +804,9 @@ function kirimBerkas(req, res, r, nama, dl) {
 
 route('POST', '/api/pk/berkas', async (req, res, { query, raw }) => {
   const k = authPangkalan(req);
-  const jenis = berkasUntuk(lombaDari(k)).find((b) => b.k === query.get('jenis')); if (!jenis) err(400, 'Jenis berkas tidak dikenal untuk pangkalan Anda.');
+  const jenis = jenisPk(k, query.get('jenis')); if (!jenis) err(400, 'Jenis berkas tidak dikenal untuk pangkalan Anda.');
+  if (jenis.tipe === 'link') err(400, 'Berkas ini berupa tautan. Tempel tautannya di kolom yang tersedia.');
+  cekJendelaFinal(jenis);
   const qOld = () => db.prepare('SELECT * FROM berkas WHERE pangkalan_id = ? AND jenis = ?').get(k.id, jenis.k);
   const terkunci = 'Berkas ini sudah dinyatakan sesuai oleh panitia dan tidak dapat diganti. Hubungi panitia bila perlu perubahan.';
   if (qOld()?.status === 'sesuai') err(409, terkunci);
@@ -807,7 +814,15 @@ route('POST', '/api/pk/berkas', async (req, res, { query, raw }) => {
   // baca ulang setelah body diterima: unggahan paralel untuk jenis yang sama tidak boleh bentrok
   const old = qOld(); if (old?.status === 'sesuai') err(409, terkunci);
   if (!buf.length) err(400, 'Berkas kosong.');
-  const tipe = sniff(buf); if (!tipe) err(415, `Format berkas tidak didukung. Gunakan ${BERKAS_FORMAT}.`);
+  const tipe = sniff(buf);
+  if (jenis.final) {
+    const boleh = { pdf: ['application/pdf'], audio: ['audio/mpeg', 'audio/wav'], mp3: ['audio/mpeg'] }[jenis.tipe] || [];
+    if (!tipe || !boleh.includes(tipe.mime)) err(415, `Format berkas tidak sesuai. Gunakan ${jenis.format}.`);
+    if (buf.length > jenis.maks) err(413, `Berkas terlalu besar. Batas ${jenis.format}.`);
+  } else {
+    if (!tipe || tipe.mime.startsWith('audio/')) err(415, `Format berkas tidak didukung. Gunakan ${BERKAS_FORMAT}.`);
+    if (buf.length > BERKAS_MAKS) err(413, `Berkas terlalu besar (maks. ${Math.round(BERKAS_MAKS / 1048576)} MB).`);
+  }
   if (ukuranTotal(k.id) - (old?.ukuran || 0) + buf.length > BERKAS_QUOTA) err(413, 'Kuota penyimpanan berkas pangkalan Anda penuh. Hapus berkas yang tidak perlu atau hubungi panitia.');
   const file = crypto.randomBytes(18).toString('hex') + tipe.ext;
   const asli = namaAman(query.get('nama') || jenis.nama, tipe.ext);
@@ -820,7 +835,24 @@ route('POST', '/api/pk/berkas', async (req, res, { query, raw }) => {
   if (old) hapusFileBerkas([old]);
   store.log(null, 'berkas-unggah', `${k.nama} · ${jenis.nama}`);
   return { berkas: berkasPk(k.id), adm: admPk(k) };
-}, { raw: BERKAS_MAKS });
+}, { raw: BERKAS_FINAL_MAKS });
+// Berkas final berupa tautan (mis. file kerja Canva)
+route('POST', '/api/pk/berkas-link', (req, res, { query, body }) => {
+  const k = authPangkalan(req);
+  const jenis = jenisPk(k, query.get('jenis')); if (!jenis || jenis.tipe !== 'link') err(400, 'Jenis tautan tidak dikenal untuk pangkalan Anda.');
+  cekJendelaFinal(jenis);
+  let u; try { u = new URL(String(body.url || '').trim()); } catch { err(400, 'Tautan tidak valid. Salin tautan lengkap yang diawali https://'); }
+  if (u.protocol !== 'https:') err(400, 'Tautan harus diawali https://');
+  const url = u.toString().slice(0, 1000);
+  const old = db.prepare('SELECT * FROM berkas WHERE pangkalan_id = ? AND jenis = ?').get(k.id, jenis.k);
+  if (old?.status === 'sesuai') err(409, 'Tautan ini sudah dinyatakan sesuai oleh panitia. Hubungi panitia bila perlu perubahan.');
+  const t = now();
+  if (old) db.prepare("UPDATE berkas SET nama_asli=?, file='', mime='text/uri-list', ukuran=0, status='menunggu', catatan='', diunggah=?, diperiksa=NULL WHERE id=?").run(url, t, old.id);
+  else db.prepare('INSERT INTO berkas(pangkalan_id,lomba,jenis,nama_asli,file,mime,ukuran,status,catatan,diunggah) VALUES(?,?,?,?,?,?,?,?,?,?)').run(k.id, BERKAS_UMUM, jenis.k, url, '', 'text/uri-list', 0, 'menunggu', '', t);
+  if (old) hapusFileBerkas([old]);
+  store.log(null, 'berkas-tautan', `${k.nama} · ${jenis.nama}`);
+  return { berkas: berkasPk(k.id), adm: admPk(k) };
+});
 route('GET', '/api/pk/berkas/:id/unduh', (req, res, { params }) => {
   const k = authPangkalan(req); const r = db.prepare('SELECT * FROM berkas WHERE id = ? AND pangkalan_id = ?').get(params.id, k.id); if (!r) err(404, 'Berkas tidak ditemukan.');
   kirimBerkas(req, res, r, r.nama_asli);
@@ -843,7 +875,7 @@ A('GET', '/berkas', (req, res, { query }) => {
     const mine = all.filter((b) => b.pangkalan_id === k.id);
     const daftar = berkasUntuk(ikut);
     rows.push({ pangkalan_id: k.id, nama: k.nama, gudep: k.gudep, asal: k.asal, kode: k.kode, kontak: k.kontak, ikut,
-      berlaku: Object.fromEntries(daftar.map((b) => [b.k, b.wajib ? 'wajib' : 'opsional'])),
+      berlaku: Object.fromEntries([...daftar, ...berkasFinalUntuk(ikut)].map((b) => [b.k, b.wajib ? 'wajib' : 'opsional'])),
       berkas: Object.fromEntries(mine.map((b) => [b.jenis, b])), adm: admRingkas(k, mine) });
   }
   return { jenis: BERKAS_SEMUA, lomba: fl, rows, now: now() };
@@ -874,6 +906,7 @@ A('GET', '/berkas.zip', (req, res, { query }) => {
   if (!rows.length) err(404, 'Belum ada berkas untuk diunduh.');
   const ent = [];
   for (const r of rows) {
+    if (r.mime === 'text/uri-list') { ent.push({ name: `${slugNama(r.pk)}/${slugNama(namaJenis(r.jenis))}.url`, data: Buffer.from(`[InternetShortcut]\r\nURL=${r.nama_asli}\r\n`), date: r.diunggah }); continue; }
     let data; try { data = fs.readFileSync(berkasPath(r)); } catch { continue; }
     ent.push({ name: `${slugNama(r.pk)}/${slugNama(namaJenis(r.jenis))} - ${r.nama_asli}`, data, date: r.diunggah });
   }
@@ -989,6 +1022,53 @@ A('POST', '/lomba/:slug/cek-like', (req, res, { params }) => {
 });
 A('DELETE', '/karya/:id', (req, res, { params }) => { db.prepare('DELETE FROM karya WHERE id = ?').run(params.id); store.log(null, 'karya-hapus', params.id); pushLayar(); return { ok: true }; });
 
+// --- Layar peringkat langsung (final Lantara di lokasi)
+// Skor diambil dari "potret" yang diperbarui tiap layar_jeda detik dan dibekukan pada layar_beku menit terakhir,
+// supaya peserta tidak bisa menguji benar-salah jawabannya dengan melihat skor di layar. Progres (soal dijawab) tetap langsung.
+let potret = null; // { t, rk }
+function peringkatPayload(st) {
+  const t = now(); const fase = exam.phase(null); const w = exam.window(); const n = exam.soal().list.length;
+  const jeda = Math.max(0, Number(store.get('layar_jeda')) || 0) * 1000; const bekuMs = Math.max(0, Number(store.get('layar_beku')) || 0) * 60000;
+  const mulai = w.mulai || 0; const berakhir = w.berakhir || 0;
+  const beku = !!(mulai && bekuMs && t >= berakhir - bekuMs);
+  const jalan = !!(mulai && t >= mulai);
+  if (!jalan) potret = null;
+  else if (!potret || potret.mulai !== mulai || (!beku && t - potret.t >= jeda)) potret = { t, mulai, rk: exam.rekap() };
+  const rk = potret ? potret.rk : exam.rekap();
+  const live = new Map(db.prepare('SELECT peserta_id, dijawab, status, keluar_tab FROM sesi').all().map((r) => [r.peserta_id, r]));
+  const tab = !!store.get('layar_tab');
+  const ind = [];
+  for (const p of rk.pangkalan) for (const x of p.peserta) {
+    const l = live.get(x.id); if (x.skor === null && !(l && ['mengerjakan', 'selesai'].includes(l.status))) continue;
+    ind.push({ id: x.id, nama: x.nama, pangkalan: p.nama, skor: x.skor ?? 0, benar: x.benar ?? 0, dijawab: l?.dijawab || 0, selesai: l?.status === 'selesai', top: !!x.top, tab: tab ? (l?.keluar_tab || 0) : 0, durasi: x.durasi });
+  }
+  ind.sort((a, b) => b.skor - a.skor || b.benar - a.benar || (a.durasi ?? 9e15) - (b.durasi ?? 9e15) || a.nama.localeCompare(b.nama));
+  let prevS = null, prevR = 0; ind.forEach((x, i) => { if (x.skor !== prevS) { prevR = i + 1; prevS = x.skor; } x.peringkat = prevR; delete x.durasi; });
+  // progres pangkalan selalu langsung
+  const prog = new Map();
+  for (const r of db.prepare('SELECT p.pangkalan_id, s.status FROM peserta p LEFT JOIN sesi s ON s.peserta_id = p.id').all()) {
+    const o = prog.get(r.pangkalan_id) || { terdaftar: 0, mengerjakan: 0, selesai: 0 }; o.terdaftar++;
+    if (r.status === 'mengerjakan') o.mengerjakan++; if (r.status === 'selesai') o.selesai++; prog.set(r.pangkalan_id, o);
+  }
+  const pk = rk.pangkalan.filter((p) => p.terdaftar > 0).map((p) => ({ id: p.id, peringkat: p.peringkat, nama: p.nama, gudep: p.gudep, total: p.total, dihitung: p.peserta.filter((x) => x.top).length, tertinggi: p.tertinggi, ...(prog.get(p.id) || { terdaftar: 0, mengerjakan: 0, selesai: 0 }) }));
+  let tot = 0, dj = 0; for (const l of live.values()) if (['mengerjakan', 'selesai'].includes(l.status)) { tot++; dj += l.dijawab || 0; }
+  return { fase, mulai: w.mulai, berakhir: w.berakhir, lobi: w.lobi, durasi: st.durasi, modeUjian: st.mode, jumlahSoal: n, maks: rk.maks, topN: rk.topN,
+    individu: ind.slice(0, 60), jumlahIndividu: ind.length, pangkalan: pk, jeda: jeda / 1000, beku, bekuMenit: bekuMs / 60000, potretT: potret?.t || null,
+    berikut: potret && !beku && jeda ? potret.t + jeda : null, progres: { peserta: tot, dijawab: dj, selesai: ind.filter((x) => x.selesai).length } };
+}
+
+// --- Layar pengumuman: akumulasi pangkalan dibuka satu per satu dari peringkat terbawah
+function pengumumanPayload(st) {
+  const rk = exam.rekap(); const reveal = Number(store.get('layar_reveal')) || 0;
+  const pool = rk.pangkalan.filter((p) => p.mengerjakan > 0); const N = pool.length;
+  const dibuka = reveal < 0 ? N : Math.min(N, reveal);
+  const daftar = pool.map((p, i) => (i >= N - dibuka
+    ? { id: p.id, peringkat: p.peringkat, nama: p.nama, gudep: p.gudep, total: p.total, tertinggi: p.tertinggi, rata: p.rata_top, terdaftar: p.terdaftar,
+      anggota: p.peserta.filter((x) => x.skor !== null).map((x) => ({ nama: x.nama, skor: x.skor, benar: x.benar, top: x.top })) }
+    : { id: 'x' + p.peringkat, peringkat: p.peringkat, tertutup: true }));
+  return { fase: exam.phase(null), modeUjian: st.mode, jumlahSoal: exam.soal().list.length, maks: rk.maks, topN: rk.topN, jumlah: N, dibuka, rincian: !!store.get('layar_rincian'), daftar };
+}
+
 // --- Layar besar: penyisihan, final, like
 function layarPayload() {
   const st = store.settings(); const mode = store.get('layar_mode') || 'final'; const base = { mode, now: now(), judul: st.judul, penyelenggara: st.penyelenggara };
@@ -1010,6 +1090,8 @@ function layarPayload() {
       pangkalan: rk.pangkalan.map((p) => ({ nama: p.nama, ...(per.get(p.id) || { terdaftar: 0, masuk: 0, mengerjakan: 0, selesai: 0 }) })).filter((p) => p.terdaftar).sort((a, b) => b.selesai - a.selesai || b.mengerjakan - a.mengerjakan || a.nama.localeCompare(b.nama)),
       peringkat: tampil, nilaiDibuka: tampil.filter((x) => x.terbuka).length };
   }
+  if (mode === 'peringkat') return { ...base, ...peringkatPayload(st) };
+  if (mode === 'pengumuman') return { ...base, ...pengumumanPayload(st) };
   // like
   const slug = LOMBA_MAP.has(store.get('layar_lomba')) ? store.get('layar_lomba') : 'poster'; const l = LOMBA_MAP.get(slug); const c = cfgOf(slug);
   const rows = db.prepare("SELECT z.id, z.kategori, z.judul, z.likes, z.likes_at, z.status, k.nama AS pangkalan FROM karya z JOIN pangkalan k ON k.id = z.pangkalan_id WHERE z.lomba = ? AND z.status <> 'draf' AND z.ig <> ''").all(slug);
@@ -1023,13 +1105,18 @@ function pushLayar() { if (layarTimer) return; layarTimer = setTimeout(() => { l
 route('GET', '/api/layar', () => layarPayload());
 route('GET', '/api/layar/stream', (req, res) => { const c = sseOpen(req, res, 'layar'); sseSend(c, 'state', layarPayload()); });
 setInterval(() => { try { if ([...sse].some((c) => c.channel === 'layar') && (store.get('layar_mode') || 'final') !== 'final') broadcast('layar', 'state', layarPayload); } catch (e) { console.error(e.message); } }, 2000).unref();
-A('GET', '/layar', () => ({ mode: store.get('layar_mode'), reveal: store.get('layar_reveal'), lomba: store.get('layar_lomba') }));
+const layarCfg = () => ({ mode: store.get('layar_mode'), reveal: store.get('layar_reveal'), lomba: store.get('layar_lomba'), jeda: store.get('layar_jeda'), beku: store.get('layar_beku'), tab: !!store.get('layar_tab'), rincian: !!store.get('layar_rincian'), fase: exam.phase(null), jumlahPangkalan: exam.rekap().pangkalan.filter((p) => p.mengerjakan > 0).length });
+A('GET', '/layar', () => layarCfg());
 A('PUT', '/layar', (req, res, { body }) => {
-  if ('mode' in body) store.set('layar_mode', ['final', 'penyisihan', 'like'].includes(body.mode) ? body.mode : 'final');
+  if ('mode' in body) { const m = ['final', 'penyisihan', 'like', 'peringkat', 'pengumuman'].includes(body.mode) ? body.mode : 'final'; if (m === 'pengumuman' && store.get('layar_mode') !== 'pengumuman') { store.set('layar_reveal', 0); store.set('layar_rincian', false); } store.set('layar_mode', m); }
+  if ('jeda' in body) { store.set('layar_jeda', Math.max(0, Math.min(900, Math.round(Number(body.jeda) || 0)))); potret = null; }
+  if ('beku' in body) store.set('layar_beku', Math.max(0, Math.min(60, Math.round(Number(body.beku) || 0))));
+  if ('tab' in body) store.set('layar_tab', !!body.tab);
+  if ('rincian' in body) store.set('layar_rincian', !!body.rincian);
   if ('reveal' in body) store.set('layar_reveal', Math.max(-1, Math.min(999, Number(body.reveal) || 0)));
   if ('lomba' in body && LOMBA_MAP.has(body.lomba)) store.set('layar_lomba', body.lomba);
-  pushLayar();
-  return { mode: store.get('layar_mode'), reveal: store.get('layar_reveal'), lomba: store.get('layar_lomba') };
+  store.log(null, 'layar', JSON.stringify(body).slice(0, 200)); pushLayar();
+  return layarCfg();
 });
 
 // ---------- Server ----------
@@ -1074,7 +1161,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.keepAliveTimeout = 65000;
 server.headersTimeout = 66000;
-server.requestTimeout = 30000;
+server.requestTimeout = 10 * 60000; // unggahan audio babak final bisa besar
 
 // Tutup otomatis sesi yang lewat waktu + cadangan berkala saat ujian berjalan
 setInterval(() => { try { const n = exam.sweep(); if (n) console.log(`  Auto-submit ${n} sesi`); } catch (e) { console.error(e); } }, 2000).unref();

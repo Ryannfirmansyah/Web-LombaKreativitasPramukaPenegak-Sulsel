@@ -21,7 +21,7 @@
   $('#sound').addEventListener('click', async () => {
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); } catch {}
     try { await document.documentElement.requestFullscreen(); } catch {}
-    $('#sound').hidden = true; sfx.buka();
+    window.LY_AUDIO = audio; $('#sound').hidden = true; sfx.buka();
   });
 
   const tnow = () => Date.now() + off;
@@ -164,16 +164,24 @@
 
   function renderOther() {
     document.body.dataset.v = MODE; $('#strip').hidden = true;
+    const sim = P.modeUjian === 'simulasi';
+    if (MODE === 'peringkat' || MODE === 'pengumuman') {
+      $('.ly-eyebrow').textContent = 'Laga Nalar Lantara · LKPT 2026';
+      $('#judul').textContent = MODE === 'peringkat' ? 'Peringkat Langsung' : 'Pengumuman Hasil';
+      $('#babak').textContent = sim ? 'Simulasi' : 'Babak Final';
+      window.LN.render(MODE, $('#stage'), P); return;
+    }
+    window.LN.reset();
     $('.ly-eyebrow').textContent = MODE === 'like' ? 'LKPT 2026 · Papan Like' : 'Laga Nalar Lantara · LKPT 2026';
     $('#judul').textContent = MODE === 'like' ? 'Jejak Karya Pangkalan' : 'Penyisihan Online';
-    $('#babak').textContent = MODE === 'like' ? 'Real-time' : (P.modeUjian === 'simulasi' ? 'Simulasi' : 'Penyisihan');
+    $('#babak').textContent = MODE === 'like' ? 'Real-time' : (sim ? 'Simulasi' : 'Penyisihan');
     fill($('#stage'), MODE === 'like' ? vLike(P) : vPenyisihan(P));
     tickPenyisihan();
   }
 
   function onPayload(p) {
     off = p.now - Date.now();
-    if (p.mode === 'final') { const was = MODE; MODE = 'final'; P = null; $('#strip').hidden = false; $('.ly-eyebrow').textContent = 'Final Laga Nalar Lantara · LKPT 2026'; if (was !== 'final') V = null; onState(p.final); return; }
+    if (p.mode === 'final') { window.LN.reset(); const was = MODE; MODE = 'final'; P = null; $('#strip').hidden = false; $('.ly-eyebrow').textContent = 'Final Laga Nalar Lantara · LKPT 2026'; if (was !== 'final') V = null; onState(p.final); return; }
     MODE = p.mode; P = p; renderOther();
   }
 

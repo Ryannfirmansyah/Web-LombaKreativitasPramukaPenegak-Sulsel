@@ -135,3 +135,15 @@ scripts/uji-beban.js simulasi beban
 scripts/uji-e2e.js, uji-simulasi.js, uji-acak.js  uji alur, matriks cabang/berkas/reset, dan fuzz (jalankan HANYA pada server uji bersandi sementara)
 deploy/              contoh systemd + Caddy (HTTPS)
 ```
+
+## Final Laga Nalar Lantara di lokasi (pembaruan 15 Des 2026)
+
+Lantara langsung babak final: 100 soal dikerjakan serentak di lokasi. Halaman peserta, juknis cabang, dan lembar rekap sudah memakai istilah final.
+
+**Selama ujian:** di panel buka *Layar proyektor → Peringkat langsung*, lalu buka `/layar` di laptop proyektor (F11). Layar menampilkan sisa waktu, progres soal terjawab, 10 peserta teratas, dan akumulasi Top 8 tiap pangkalan. Perpindahan peringkat dianimasikan.
+- Skor di layar diperbarui berkala (bawaan 3 menit), tidak setiap detik. Ini mencegah peserta menguji jawaban dengan melihat skornya naik atau turun.
+- Pada menit-menit terakhir (bawaan 10 menit) papan skor dibekukan. Hasil akhir dibuka lewat pengumuman.
+- Jumlah keluar aplikasi tiap peserta bisa ditampilkan (⚠ 2×) sebagai pengingat kejujuran.
+
+**Setelah ujian ditutup:** pilih *Pengumuman hasil*. Tekan *Buka peringkat N →* berulang kali: setiap pangkalan dibuka dari peringkat bawah dengan nilai semua anggotanya, lalu jumlah Top 8. Juara 1 dibuka dengan efek khusus, lalu tampil podium. Tombol *Rincian nilai* menampilkan nilai semua anggota tiap pangkalan dan penjumlahannya agar hasil bisa diperiksa bersama.
+Klik tombol "aktifkan suara" di layar proyektor sekali agar efek suara berbunyi.

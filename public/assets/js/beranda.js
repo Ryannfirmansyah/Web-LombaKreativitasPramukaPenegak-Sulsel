@@ -20,8 +20,8 @@
       $('#hH').textContent = pad(Math.floor(s / 86400)); $('#hJ').textContent = pad(Math.floor((s % 86400) / 3600));
       $('#hM').textContent = pad(Math.floor((s % 3600) / 60)); $('#hD').textContent = pad(s % 60);
     };
-    const mode = 'Lantara · ' + (info.mode === 'simulasi' ? 'simulasi' : 'penyisihan');
-    if (!info.mulai) { lab.textContent = 'Jadwal penyisihan akan diumumkan panitia'; box.hidden = true; sub.textContent = 'Pantau informasi resmi dari panitia LKPT 2026.'; }
+    const mode = 'Final Lantara' + (info.mode === 'simulasi' ? ' · simulasi' : '');
+    if (!info.mulai) { lab.textContent = 'Jadwal final Lantara akan diumumkan panitia'; box.hidden = true; sub.textContent = 'Pantau informasi resmi dari panitia LKPT 2026.'; }
     else if (t < info.mulai) {
       lab.textContent = `${mode} dimulai dalam`; box.hidden = false; set(info.mulai - t);
       sub.textContent = `${L.fmtLengkap(info.mulai)} · ruang tunggu dibuka ${L.fmtJam(info.lobi)} WITA`;
@@ -29,7 +29,7 @@
       lab.textContent = `${mode} sedang berlangsung — sisa waktu`; box.hidden = false; set(info.berakhir - t);
       sub.textContent = `Ditutup serentak pukul ${L.fmtJam(info.berakhir, true)} WITA`;
       document.body.classList.add('is-live');
-    } else { lab.textContent = `${mode} telah ditutup`; box.hidden = true; sub.textContent = 'Terima kasih atas partisipasinya. Hasil diumumkan oleh panitia.'; document.body.classList.remove('is-live'); }
+    } else { lab.textContent = `${mode} telah ditutup`; box.hidden = true; sub.textContent = 'Terima kasih atas partisipasinya. Hasil diumumkan panitia di layar lokasi lomba.'; document.body.classList.remove('is-live'); }
   }
 
   async function checkSession() {

@@ -9,7 +9,7 @@
     let d; try { d = await api('GET', '/api/lomba'); } catch (e) { fill($('#app'), h('p', 'Gagal memuat: ' + e.message)); return; }
     const slug = new URLSearchParams(location.search).get('c'); const l = d.lomba.find((x) => x.slug === slug) || d.lomba[0];
     document.title = `${l.nama} · LKPT 2026`;
-    const j = l.jendela; const jt = l.cbt ? 'Penyisihan CBT serentak' : { buka: 'Pengumpulan dibuka' + (l.cfg.tutup ? ` · tutup ${tgl(l.cfg.tutup)}` : ''), belum: l.cfg.buka ? `Dibuka ${tgl(l.cfg.buka)}` : 'Segera dibuka', tutup: 'Pengumpulan ditutup', dikunci: 'Pengumpulan dikunci sementara' }[j.s];
+    const j = l.jendela; const jt = l.cbt ? 'Final CBT di lokasi' : { buka: 'Pengumpulan dibuka' + (l.cfg.tutup ? ` · tutup ${tgl(l.cfg.tutup)}` : ''), belum: l.cfg.buka ? `Dibuka ${tgl(l.cfg.buka)}` : 'Segera dibuka', tutup: 'Pengumpulan ditutup', dikunci: 'Pengumpulan dikunci sementara' }[j.s];
     const sec = (judul, ...isi) => h('section.pt-card', h('h2.h2', judul), ...isi);
     const list = (a) => h('ul.pt-list', a.map((x) => h('li', x)));
     const kolab = l.kolaborator ? sec('Kolaborator & tagar wajib',

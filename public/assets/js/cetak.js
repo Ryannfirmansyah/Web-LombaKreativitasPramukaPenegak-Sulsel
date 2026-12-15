@@ -61,10 +61,10 @@
     if (jenis === 'rekap') {
       const d = await api('GET', '/api/panitia/rekap');
       $('#ptitle').textContent = `Lembar rekapitulasi Top ${d.topN}`;
-      const ring = h('section.page', kop(`Rekapitulasi Tahap Penyisihan Online (Top ${d.topN} Accumulation)`, `Lomba Cerdas Lantara “Laga Nalar Lantara” · ${W ? tgl(W.mulai) : ''}`),
+      const ring = h('section.page', kop(`Rekapitulasi Babak Final (Top ${d.topN} Accumulation)`, `Lomba Cerdas Lantara “Laga Nalar Lantara” · ${W ? tgl(W.mulai) : ''}`),
         h('table.tbl-print', h('thead', h('tr', h('th', 'Peringkat'), h('th', 'Pangkalan'), h('th', 'Gudep'), h('th', 'Asal'), h('th', 'Mengerjakan'), h('th', `Total Top ${d.topN}`), h('th', 'Keterangan'))),
-          h('tbody', d.pangkalan.map((p) => h('tr' + (p.finalis ? '.hl' : ''), h('td.c', p.peringkat), h('td', p.nama), h('td', p.gudep), h('td', p.asal), h('td.c', `${p.mengerjakan}/${p.terdaftar}`), h('td.c', h('b', p.total)), h('td', p.finalis ? 'Lolos ke Final' : ''))))),
-        h('p.small', `Penentuan peringkat: (1) total ${d.topN} nilai tertinggi, (2) nilai individu tertinggi, (3) total waktu pengerjaan ${d.topN} terbaik lebih singkat. ${d.finalis} pangkalan teratas berhak mengikuti Babak Final (Gelanggang Nalar) dengan mengutus 3 orang perwakilan.`),
+          h('tbody', d.pangkalan.map((p) => h('tr' + (p.peringkat <= 3 && p.mengerjakan ? '.hl' : ''), h('td.c', p.peringkat), h('td', p.nama), h('td', p.gudep), h('td', p.asal), h('td.c', `${p.mengerjakan}/${p.terdaftar}`), h('td.c', h('b', p.total)), h('td', p.peringkat <= 3 && p.mengerjakan ? 'Juara ' + p.peringkat : ''))))),
+        h('p.small', `Penentuan peringkat: (1) total ${d.topN} nilai tertinggi, (2) nilai individu tertinggi, (3) total waktu pengerjaan ${d.topN} terbaik lebih singkat.`),
         ttd(['Penanggung Jawab Lomba,', ''], ['Sekretaris Panitia,', '']));
       const per = d.pangkalan.map((p) => {
         const rows = [...p.peserta]; while (rows.length < Math.max(12, d.topN)) rows.push(null);

@@ -212,7 +212,26 @@
     const draw = () => {
       const mc = (v, t, k) => h('button.mode-card' + (c.mode === v ? '.on' : ''), { type: 'button', onclick: () => set({ mode: v }) }, h('span.mc-dot'), h('b', t), h('small', k));
       fill(body,
-        h('div.mode-cards.three', mc('penyisihan', 'Penyisihan online', 'Hitung mundur, jumlah peserta daring/mengerjakan/selesai, progres tiap pangkalan, lalu papan peringkat.'), mc('like', 'Papan like', 'Peringkat like tiap karya pada satu cabang, memakai data real-time dari portal.'), mc('final', 'Babak final', 'Papan skor Gelanggang Nalar (dikendalikan dari menu Gelanggang Nalar).')),
+        h('div.mode-cards.three', mc('peringkat', 'Peringkat langsung (final Lantara)', 'Selama ujian 100 soal di lokasi: sisa waktu, progres, peringkat individu, dan akumulasi Top 8 tiap pangkalan.'), mc('pengumuman', 'Pengumuman hasil (final Lantara)', 'Setelah ujian ditutup: akumulasi pangkalan dibuka satu per satu dari peringkat bawah, lengkap dengan nilai tiap anggota.'), mc('like', 'Papan like', 'Peringkat like tiap karya pada satu cabang, memakai data real-time dari portal.'), mc('penyisihan', 'Penyisihan online (lama)', 'Tampilan tahap penyisihan online. Tidak dipakai lagi untuk final di lokasi.'), mc('final', 'Gelanggang Nalar', 'Papan skor Gelanggang Nalar (dikendalikan dari menu Gelanggang Nalar).')),
+        c.mode === 'peringkat' ? h('section.panel.card-pad', h('h2.h2', 'Pengaturan papan peringkat'),
+          h('p.small', 'Skor di layar sengaja tidak berubah setiap detik. Kalau skor langsung berubah, peserta bisa mengganti satu jawaban lalu melihat skornya naik atau turun di layar untuk mengetahui jawaban yang benar. Progres soal terjawab tetap tampil langsung.'),
+          h('div.row-gap', h('b', 'Skor diperbarui tiap:'), ...[[0, 'Langsung (tidak disarankan)'], [60, '1 menit'], [120, '2 menit'], [180, '3 menit'], [300, '5 menit']].map(([v, t]) => h('button.btn.btn-sm' + (Number(c.jeda) === v ? '.btn-primary' : ''), { onclick: () => set({ jeda: v }) }, t))),
+          h('div.row-gap', h('b', 'Bekukan papan di akhir:'), ...[[0, 'Tidak'], [5, '5 menit terakhir'], [10, '10 menit terakhir'], [15, '15 menit terakhir']].map(([v, t]) => h('button.btn.btn-sm' + (Number(c.beku) === v ? '.btn-primary' : ''), { onclick: () => set({ beku: v }) }, t))),
+          h('div.row-gap', h('b', 'Jumlah keluar aplikasi per peserta:'), h('button.btn.btn-sm' + (c.tab ? '.btn-primary' : ''), { onclick: () => set({ tab: true }) }, 'Tampilkan (⚠ 2×)'), h('button.btn.btn-sm' + (!c.tab ? '.btn-primary' : ''), { onclick: () => set({ tab: false }) }, 'Sembunyikan')),
+          h('p.hint', `Saat papan dibekukan, skor terakhir tetap tampil dan hasil akhir baru dibuka lewat mode Pengumuman hasil.`)) : null,
+        c.mode === 'pengumuman' ? (() => {
+          const N = c.jumlahPangkalan || 0; const dibuka = c.reveal < 0 ? N : Math.min(N, c.reveal || 0); const next = N - dibuka;
+          return h('section.panel.card-pad', h('h2.h2', 'Kendali pengumuman'),
+            c.fase !== 'ditutup' ? h('p.alert', 'Ujian belum ditutup. Nilai masih bisa berubah. Tutup ujian dulu di menu Ujian sebelum mengumumkan.') : null,
+            h('p.small', `Peringkat dibuka dari bawah. Setiap kali Anda menekan tombol, layar menampilkan nama pangkalan, nilai setiap anggota, lalu jumlah Top 8. Juara 1 dibuka dengan efek khusus, lalu tampil podium juara.`),
+            h('div.row-gap',
+              h('button.btn.btn-primary.btn-lg', { disabled: next <= 0, onclick: () => set({ reveal: dibuka + 1 }) }, next > 0 ? `Buka peringkat ${next} →` : 'Semua sudah dibuka'),
+              h('button.btn', { onclick: async () => { if (await L.confirm('Tutup semua?', 'Layar kembali ke pembuka pengumuman dan semua peringkat tersembunyi lagi.')) set({ reveal: 0 }); } }, 'Ulang dari awal'),
+              h('button.btn', { onclick: () => set({ reveal: -1 }) }, 'Buka semua sekaligus')),
+            h('p.hint', `${dibuka} dari ${N} pangkalan sudah diumumkan.`),
+            h('div.row-gap', h('b', 'Rincian nilai (transparansi):'), h('button.btn.btn-sm' + (c.rincian ? '.btn-primary' : ''), { onclick: () => set({ rincian: !c.rincian }) }, c.rincian ? 'Sedang tampil, ketuk untuk menutup' : 'Tampilkan rincian nilai semua anggota')),
+            h('p.hint', 'Rincian menampilkan nilai setiap peserta di pangkalan yang sudah diumumkan, mana yang termasuk 8 nilai tertinggi, dan penjumlahannya.'));
+        })() : null,
         c.mode === 'penyisihan' ? h('section.panel.card-pad', h('h2.h2', 'Pengungkapan peringkat'), h('p.small', 'Nilai pangkalan bisa disembunyikan lalu dibuka dari peringkat bawah ke atas agar menegangkan. Progres peserta selalu tampil.'),
           h('div.row-gap', h('button.btn' + (c.reveal === 0 ? '.btn-primary' : ''), { onclick: () => set({ reveal: 0 }) }, 'Sembunyikan nilai'), h('button.btn', { onclick: () => set({ reveal: Math.max(0, c.reveal) + 1 }) }, '+ Buka 1 peringkat'), h('button.btn' + (c.reveal < 0 ? '.btn-primary' : ''), { onclick: () => set({ reveal: -1 }) }, 'Buka semua')),
           h('p.hint', c.reveal < 0 ? 'Semua nilai terbuka.' : c.reveal === 0 ? 'Semua nilai tersembunyi.' : `${c.reveal} peringkat terbawah dalam daftar sudah dibuka.`)) : null,

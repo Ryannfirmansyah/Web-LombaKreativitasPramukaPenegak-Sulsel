@@ -22,6 +22,8 @@ Platform web untuk menyelenggarakan **LKPT 2026 (Lomba Kreativitas Pramuka Peneg
 - Impor CSV, cadangan database otomatis, dan reset total dengan cadangan sebelumnya.
 - Layar proyektor `/layar` untuk papan skor dan konsol final tiga babak (Estafet, Kotak Pandora, Lelang Poin) dengan timer dan bel.
 - Kartu login peserta dan kartu akun pangkalan siap cetak.
+- Layar **Peringkat Langsung** babak final: animasi perpindahan peringkat, skor diperbarui berkala dan dibekukan menjelang akhir, serta penanda peserta yang keluar dari aplikasi.
+- Mode **Pengumuman Hasil**: membuka pangkalan satu per satu dari peringkat bawah, menampilkan nilai tiap anggota, Top 8, podium juara, dan rincian nilai untuk transparansi.
 
 ## Teknologi
 

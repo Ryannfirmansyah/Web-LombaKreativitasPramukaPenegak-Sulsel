@@ -8,7 +8,7 @@ import { defaultCfg } from './lomba.js';
 
 export const DEFAULTS = {
   judul: 'Laga Nalar Lantara',
-  subjudul: 'Cerdas Lantara · Tahap Penyisihan Online',
+  subjudul: 'Babak Final · Ujian CBT di Lokasi',
   penyelenggara: 'LKPT 2026 · Racana Putra Putri Hasanuddin',
   mode: 'resmi', // resmi | simulasi
   mulai: null, // epoch ms, waktu buka serentak
@@ -29,12 +29,17 @@ export const DEFAULTS = {
   final_konten: null,
   final_state: null,
   lomba_cfg: null, // konfigurasi per cabang (buka/tutup pengumpulan, min like, cek otomatis)
-  layar_mode: 'final', // final | penyisihan | like
+  layar_mode: 'final', // final | penyisihan | like | peringkat | pengumuman
   layar_reveal: 0, // jumlah peringkat teratas yang sudah diungkap di layar (0 = sembunyikan)
   layar_lomba: 'poster', // cabang yang ditampilkan pada layar like
+  layar_jeda: 180, // detik: selang pembaruan skor di layar peringkat (0 = langsung). Mencegah peserta menguji jawaban lewat layar.
+  layar_beku: 10, // menit terakhir ujian: papan skor dibekukan sampai pengumuman (0 = tidak dibekukan)
+  layar_tab: true, // tampilkan jumlah keluar aplikasi tiap peserta di layar peringkat
+  layar_rincian: false, // layar pengumuman: tampilkan rincian Top-N tiap pangkalan
   like_interval_menit: 10, // selang cek like otomatis per postingan
+  berkas_final_tutup: 1797523140000, // batas unggah berkas babak final: 17 Des 2026 23.59 WITA
 };
-export const HIDDEN = /^(final_|lomba_cfg$|layar_)/;
+export const HIDDEN = /^(final_|lomba_cfg$|layar_|berkas_final_)/;
 
 export function openDb(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true });

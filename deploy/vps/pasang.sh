@@ -125,6 +125,15 @@ $situs {
 	}
 }
 EOF
+  if [ -n "$DOMAIN" ]; then
+    cat >> /etc/caddy/Caddyfile <<EOF
+
+# www.$DOMAIN dialihkan ke alamat utama
+www.$DOMAIN {
+	redir https://$DOMAIN{uri} permanent
+}
+EOF
+  fi
   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
     || gagal "konfigurasi Caddy tidak valid"
   systemctl enable caddy >/dev/null 2>&1

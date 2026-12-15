@@ -164,6 +164,69 @@
     draw();
     return box;
   }
+  // ---- Berkas babak final (per cabang yang diikuti) ----
+  function finalPane() {
+    const box = h('section.pt-card.adm'); let busy = false;
+    const segarkan = (j) => { S.berkas = j.berkas; if (j.adm) S.adm = j.adm; live.forEach((fn) => fn()); };
+    const lewat = () => S.finalTutup && now() > S.finalTutup;
+    const unggah = async (b, file, tombol) => {
+      if (!file) return;
+      if (file.size > b.maks) return toast(`Ukuran berkas ${ukuran(file.size)} melebihi batas ${b.format}.`, 'err', 6000);
+      busy = true; tombol.disabled = true; const lama = tombol.textContent; tombol.textContent = 'Mengunggah… 0%';
+      try {
+        const j = await new Promise((ok, no) => {
+          const x = new XMLHttpRequest(); x.open('POST', `/api/pk/berkas?jenis=${encodeURIComponent(b.k)}&nama=${encodeURIComponent(file.name)}`); x.withCredentials = true; x.timeout = 15 * 60000;
+          x.setRequestHeader('Content-Type', 'application/octet-stream');
+          x.upload.onprogress = (e) => { if (e.lengthComputable) tombol.textContent = `Mengunggah… ${Math.round((e.loaded / e.total) * 100)}%`; };
+          x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch {} if (x.status === 401) { location.href = '/'; return; } x.status < 300 ? ok(r) : no(new Error(r.error || `Galat ${x.status}`)); };
+          x.onerror = () => no(new Error('Koneksi terputus. Coba lagi.')); x.ontimeout = () => no(new Error('Unggahan terlalu lama, periksa koneksi lalu coba lagi.'));
+          x.send(file);
+        });
+        busy = false; segarkan(j); toast(`${b.nama} terunggah`, 'ok');
+      } catch (e) { toast(e.message, 'err', 7000); }
+      finally { busy = false; tombol.disabled = false; tombol.textContent = lama; draw(); }
+    };
+    const simpanLink = async (b, inp, tombol) => {
+      const url = inp.value.trim(); if (!url) return toast('Tempel tautannya dulu.', 'err');
+      tombol.disabled = true;
+      try { segarkan(await api('POST', '/api/pk/berkas-link?jenis=' + encodeURIComponent(b.k), { url })); toast('Tautan tersimpan', 'ok'); } catch (e) { toast(e.message, 'err', 7000); }
+      finally { tombol.disabled = false; draw(); }
+    };
+    const hapus = async (b, f) => {
+      if (!(await L.confirm('Hapus berkas?', `${b.nama} akan dihapus.`, { cls: 'btn-danger', ok: 'Hapus' }))) return;
+      try { segarkan(await api('DELETE', '/api/pk/berkas/' + f.id)); } catch (e) { toast(e.message, 'err'); }
+    };
+    function draw() {
+      const mine = new Map(S.berkas.map((x) => [x.jenis, x])); const list = S.berkasFinal || [];
+      const ada = list.filter((b) => mine.has(b.k)).length; const tutup = lewat();
+      const items = list.map((b) => {
+        const f = mine.get(b.k); const kunci = f?.status === 'sesuai' || tutup; let act;
+        if (b.tipe === 'link') {
+          const inp = h('input.input', { type: 'url', inputMode: 'url', placeholder: 'https://www.canva.com/design/…', value: f ? f.nama_asli : '', disabled: kunci, autocomplete: 'off', spellcheck: 'false' });
+          const t = h('button.btn.btn-sm' + (f ? '' : '.btn-primary'), { type: 'button', disabled: kunci, onclick: () => simpanLink(b, inp, t) }, f ? 'Perbarui tautan' : 'Simpan tautan');
+          act = h('div.adm-act', inp, t);
+        } else {
+          const inp = h('input', { type: 'file', accept: b.tipe === 'pdf' ? '.pdf,application/pdf' : b.tipe === 'mp3' ? '.mp3,audio/mpeg' : '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav', hidden: true });
+          const pilih = h('button.btn.btn-sm' + (f ? '' : '.btn-primary'), { type: 'button', disabled: kunci, onclick: () => inp.click() }, f ? 'Ganti berkas' : 'Pilih berkas');
+          inp.addEventListener('change', () => { const x = inp.files[0]; inp.value = ''; unggah(b, x, pilih); });
+          act = h('div.adm-act', pilih, inp, f && !kunci ? h('button.btn.btn-sm.btn-ghost.danger-text', { type: 'button', onclick: () => hapus(b, f) }, 'Hapus') : null);
+        }
+        const l = S.lomba.find((x) => x.slug === b.lomba);
+        return h('div.adm-item' + (f ? '.ada' : '') + (f?.status === 'revisi' ? '.revisi' : ''), { 'data-jenis': b.k },
+          h('div.adm-main', h('div.adm-title', h('b', b.nama), h('span.chip.chip-abu', (l?.ikon || '') + ' ' + (l?.singkat || b.lomba)), f ? h('span.chip.chip-' + BST[f.status][1], BST[f.status][0]) : h('span.chip.chip-merah', 'Belum dikirim')),
+            h('small.hint', b.petunjuk + ' Format: ' + b.format + '.'),
+            f ? h('small.adm-file', h('a', { href: b.tipe === 'link' ? f.nama_asli : `/api/pk/berkas/${f.id}/unduh`, target: '_blank', rel: 'noopener' }, b.tipe === 'link' ? 'Buka tautan' : f.nama_asli), b.tipe === 'link' ? '' : ` · ${ukuran(f.ukuran)}`, ` · dikirim ${L.fmtJam(f.diunggah)} WITA`) : null,
+            f?.status === 'revisi' && f.catatan ? h('div.pt-note', h('b', 'Catatan panitia'), h('p', f.catatan)) : null),
+          act);
+      });
+      fill(box, h('div.kf-head', h('h3', 'Berkas babak final'), h('span.chip.chip-' + (ada === list.length ? 'hijau' : 'nila'), `${ada}/${list.length} terkirim`)),
+        h('p.pt-banner.' + (tutup ? 'bad' : 'soon'), tutup ? 'Batas pengiriman berkas babak final sudah lewat. Hubungi panitia bila ada kendala.' : `Kirim berkas di bawah paling lambat ${S.finalTutup ? L.fmtLengkap(S.finalTutup) : 'sebelum babak final'}. Berkas dipakai operator dan dewan juri saat babak final 18–20 Desember 2026 di Benteng Somba Opu.`),
+        list.length ? items : h('p.small', 'Pangkalan Anda tidak mengikuti cabang yang memerlukan berkas babak final.'));
+    }
+    live.push(() => { if (!busy && !$('.modal-wrap')) draw(); });
+    draw();
+    return box;
+  }
   function daftarPane() {
     return h('div', h('div.pt-hero.small', h('span.pt-ic', '📁'), h('div', h('h2.display', 'Pendaftaran'), h('p.muted', 'Unggah kelengkapan berkas dari juklak satu kali. Setelah semua berkas wajib dinyatakan sesuai oleh panitia, pangkalan Anda terdaftar sebagai peserta.'))),
       alurPane(), admPane());
@@ -215,13 +278,15 @@
     const ikut = new Set(S.ikut); $('#who').hidden = false; $('#whoName').textContent = S.pangkalan.nama + ' · ' + S.pangkalan.kode;
     const a = $('#announce'); a.hidden = !S.pengumuman; a.textContent = S.pengumuman || '';
     const first = S.adm.status === 'lengkap' ? (S.lomba.find((l) => ikut.has(l.slug))?.slug || 'daftar') : 'daftar';
-    const want = new URLSearchParams(location.hash.slice(1)).get('c'); cur = want === 'daftar' || S.lomba.some((l) => l.slug === want) ? want : first;
+    const want = new URLSearchParams(location.hash.slice(1)).get('c'); const firstF = (S.berkasFinal || []).length && S.finalTutup && now() < S.finalTutup ? 'final' : first; cur = want === 'daftar' || (want === 'final' && (S.berkasFinal || []).length) || S.lomba.some((l) => l.slug === want) ? want : firstF;
     forms.clear(); live.length = 0; tabEls = {}; panes = {};
     const chipEl = h('span'); live.push(() => fill(chipEl, admChip()));
     tabEls.daftar = h('button.pt-tab.pt-tab-daftar', { type: 'button', role: 'tab', onclick: () => show('daftar') }, h('span', '📁'), ' Pendaftaran');
-    const tabs = h('nav.pt-tabs', { role: 'tablist' }, tabEls.daftar, S.lomba.map((l) => (tabEls[l.slug] = h('button.pt-tab' + (ikut.has(l.slug) ? '' : '.locked'), { type: 'button', role: 'tab', onclick: () => show(l.slug) }, h('span', l.ikon), ' ' + l.singkat, ikut.has(l.slug) ? null : h('small', ' 🔒')))));
+    const adaFinal = (S.berkasFinal || []).length > 0;
+    if (adaFinal) { tabEls.final = h('button.pt-tab.pt-tab-daftar', { type: 'button', role: 'tab', onclick: () => show('final') }, h('span', '🏁'), ' Berkas Final'); panes.final = h('div.pt-pane', { role: 'tabpanel' }, h('div.pt-hero.small', h('span.pt-ic', '🏁'), h('div', h('h2.display', 'Babak Final'), h('p.muted', 'Kirim proposal, audio, slide, dan tautan yang diminta Reka Kerja untuk babak final. Panitia memeriksa setiap berkas; status tampil di sini.'))), finalPane()); }
+    const tabs = h('nav.pt-tabs', { role: 'tablist' }, adaFinal ? tabEls.final : null, tabEls.daftar, S.lomba.map((l) => (tabEls[l.slug] = h('button.pt-tab' + (ikut.has(l.slug) ? '' : '.locked'), { type: 'button', role: 'tab', onclick: () => show(l.slug) }, h('span', l.ikon), ' ' + l.singkat, ikut.has(l.slug) ? null : h('small', ' 🔒')))));
     panes.daftar = h('div.pt-pane', { role: 'tabpanel' }, daftarPane());
-    const panesEl = h('div', panes.daftar, S.lomba.map((l) => (panes[l.slug] = h('div.pt-pane', { role: 'tabpanel' }, !ikut.has(l.slug) ? lockedPane(l) : l.cbt ? lantaraPane(l) : karyaPane(l)))));
+    const panesEl = h('div', panes.final || null, panes.daftar, S.lomba.map((l) => (panes[l.slug] = h('div.pt-pane', { role: 'tabpanel' }, !ikut.has(l.slug) ? lockedPane(l) : l.cbt ? lantaraPane(l) : karyaPane(l)))));
     fill(app, h('div.pt-welcome', h('p.eyebrow', 'Selamat datang, Pembina'), h('h1.display', S.pangkalan.nama), h('p.muted', `Mengikuti ${S.ikut.length} dari ${S.lomba.length} cabang lomba. Status pendaftaran: `, chipEl)), tabs, panesEl);
     fill(chipEl, admChip());
     show(cur);
@@ -232,7 +297,7 @@
   async function poll() {
     if (document.hidden || !S) return;
     try {
-      const n = await api('GET', '/api/pk/saya'); S.karya = n.karya; S.lantara = n.lantara; S.lomba = n.lomba; S.berkas = n.berkas; S.berkasJenis = n.berkasJenis; S.adm = n.adm; S.ikut = n.ikut; S.pengumuman = n.pengumuman;
+      const n = await api('GET', '/api/pk/saya'); S.karya = n.karya; S.lantara = n.lantara; S.lomba = n.lomba; S.berkas = n.berkas; S.berkasJenis = n.berkasJenis; S.berkasFinal = n.berkasFinal; S.finalTutup = n.finalTutup; S.adm = n.adm; S.ikut = n.ikut; S.pengumuman = n.pengumuman;
       for (const [key, f] of forms) { const [slug, kat] = key.split(':'); const l = S.lomba.find((x) => x.slug === slug); f.refresh(S.karya.find((x) => x.lomba === slug && x.kategori === kat) || null); void l; }
       live.forEach((fn) => fn());
     } catch (e) { if (e.status === 401) location.href = '/'; }

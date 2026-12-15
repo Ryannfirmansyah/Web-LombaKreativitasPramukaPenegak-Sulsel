@@ -133,7 +133,7 @@
     A.every(async () => { try { fillTiles(await api('GET', '/api/panitia/ringkasan')); } catch {} }, 5000);
 
     fill(el,
-      A.head('Laga Nalar Lantara', `Penyisihan CBT online · mode ${st.mode === 'simulasi' ? 'SIMULASI' : 'resmi'}`, h('a.btn.btn-sm', { href: '/', target: '_blank' }, 'Lihat halaman peserta ↗')),
+      A.head('Laga Nalar Lantara', `Babak final CBT di lokasi · mode ${st.mode === 'simulasi' ? 'SIMULASI' : 'resmi'}`, h('a.btn.btn-sm', { href: '/', target: '_blank' }, 'Lihat halaman peserta ↗')),
       h('section.hero-adm' + (st.mode === 'simulasi' ? '.sim' : ''),
         h('div', h('span.chip.chip-' + faseTone, faseTxt), h('p.cd', cdLbl, cdNum),
           w.mulai ? h('p.small', `Mulai ${L.fmtLengkap(w.mulai)} · ditutup ${L.fmtJam(w.berakhir)} WITA · ruang tunggu dibuka ${L.fmtJam(w.lobi)} WITA`) : h('p.small', 'Atur jadwal di menu Jadwal ujian.')),
@@ -146,7 +146,7 @@
       tiles,
       h('section.two',
         h('div.panel.card-pad',
-          h('h2.h2', 'Kesiapan penyisihan'),
+          h('h2.h2', 'Kesiapan ujian final'),
           h('ul.ceks',
             cek(!!w.mulai, 'Jadwal serentak', w.mulai ? L.fmtLengkap(w.mulai) + ` · ${st.durasi} menit` : 'Belum ditetapkan', '#jadwal'),
             cek(st.mode === 'resmi' ? true : 'warn', `Mode ${st.mode === 'resmi' ? 'resmi' : 'simulasi'}`, st.mode === 'simulasi' ? `Peserta mengerjakan ${soalSim?.aktif || 0} soal latihan. Ubah ke resmi sebelum hari H, lalu reset sesi.` : `Bank soal resmi: ${soalResmi?.aktif || 0} soal aktif`, '#jadwal'),
@@ -198,7 +198,7 @@
         h('span.mc-dot'), h('b', judul), h('small', ket));
       fill(modeCards,
         mk('simulasi', 'Simulasi (latihan)', 'Peserta mengerjakan soal latihan untuk uji coba. Hasilnya nanti bisa dihapus lewat Reset.'),
-        mk('resmi', 'Resmi (penyisihan sebenarnya)', 'Peserta mengerjakan bank soal resmi. Nilai masuk rekap Top 8.'));
+        mk('resmi', 'Resmi (ujian final sebenarnya)', 'Peserta mengerjakan bank soal resmi. Nilai masuk rekap Top 8.'));
       fill(durChips, chips([15, 30, 45, 60, 90, 120], () => S.durasi, (v) => { S.durasi = v; dur.value = v; }, 'menit'));
       fill(lobChips, chips([5, 10, 15, 30], () => S.lobi, (v) => { S.lobi = v; lob.value = v; }, 'menit'));
       if (document.activeElement !== dur) dur.value = S.durasi; if (document.activeElement !== lob) lob.value = S.lobi;

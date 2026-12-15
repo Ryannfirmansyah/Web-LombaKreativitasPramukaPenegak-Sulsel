@@ -8,15 +8,15 @@ const TAGAR_UMUM = ['#PramukaBerbudaya', '#PeloporBudayaMuda', '#pramukaindonesi
 export const LOMBA = [
   {
     slug: 'lantara', nama: 'Laga Nalar Lantara', singkat: 'Lantara', ikon: 'ᨒ', cbt: true, kategori: ['tim'],
-    ringkas: 'Cerdas cermat intelektual & taktik regu. Penyisihan berupa ujian CBT serentak, final offline Gelanggang Nalar.',
+    ringkas: 'Cerdas cermat intelektual Penegak. Langsung babak final: ujian CBT 100 soal, dikerjakan serentak di lokasi lomba.',
     peserta: '8–12 orang Penegak per pangkalan (individu)',
-    tahap_online: 'Ujian CBT serentak 100 soal, 60 menit, sistem kehormatan. Skor pangkalan = 8 nilai tertinggi (Top 8 Accumulation).',
-    tahap_final: '3 pangkalan teratas (menurut juknis terbaru) mengutus 3 orang. Tiga babak: Estafet Pengetahuan, Kotak Pandora Literasi, Lelang Poin. Nilai online hangus.',
+    tahap_online: 'Tidak ada babak penyisihan online. Pangkalan cukup mendaftarkan pesertanya di portal.',
+    tahap_final: 'Ujian CBT 100 soal di lokasi lomba, dikerjakan individu dan serentak. Peringkat tampil langsung di layar. Skor pangkalan = jumlah 8 nilai tertinggi anggotanya (Top 8 Accumulation), diumumkan terbuka di layar.',
     ketentuan: [
       'Setiap pangkalan mengirim 8 hingga 12 anggota Penegak.',
       'Seluruh peserta mengerjakan soal secara individu pada waktu yang sama; akun dibuka dan ditutup otomatis pada detik yang sama.',
       'Waktu 60 menit untuk 100 soal. Saat waktu habis, sistem menutup sesi dan jawaban langsung tersimpan.',
-      'Tanpa pengawasan Zoom. Peserta bekerja mandiri tanpa buku, mesin pencari, atau bantuan pihak lain (Dasa Darma Pramuka: “Dapat dipercaya”).',
+      'Ujian dikerjakan di lokasi lomba dengan pengawasan panitia. Peserta bekerja mandiri tanpa buku, mesin pencari, atau bantuan pihak lain (Dasa Darma Pramuka: “Dapat dipercaya”).',
       'Panitia hanya mengambil 8 nilai tertinggi dari tiap pangkalan untuk Skor Total Pangkalan.',
     ],
     kriteria: ['Skor CBT individu', 'Top 8 Accumulation per pangkalan'],
@@ -195,7 +195,21 @@ export function berkasUntuk(ikut) {
   const daftar = ['surat_mandat', 'formulir', 'pakta', 'biodata', 'izin_ortu', 'kta', ...(adaKarya ? ['orisinalitas'] : []), 'bukti_bayar'];
   return daftar.map((k) => ({ k, ...BERKAS_JENIS[k], wajib: k === 'orisinalitas' ? set.has('tari') : k !== 'bukti_bayar' }));
 }
-export const BERKAS_SEMUA = Object.entries(BERKAS_JENIS).map(([k, v]) => ({ k, ...v }));
+// ---------- Berkas babak final (diunggah per cabang yang diikuti, terpisah dari berkas pendaftaran) ----------
+export const BERKAS_FINAL = {
+  final_proposal: { nama: 'Proposal Scoutpreneur', lomba: 'scoutpreneur', tipe: 'pdf', maks: 20 * 1048576, format: 'PDF · maks. 20 MB', petunjuk: 'Proposal/pitch deck Scoutpreneur yang akan dipresentasikan saat Live Pitching di babak final (PDF).' },
+  final_audio_tari: { nama: 'Audio Tari Kreasi', lomba: 'tari', tipe: 'audio', maks: 80 * 1048576, format: 'MP3 atau WAV · maks. 80 MB', petunjuk: 'Musik pengiring Tari Kreasi untuk diputar operator di panggung. Pastikan versi final, durasi sesuai, tanpa jeda kosong di awal.' },
+  final_sinopsis_tari: { nama: 'Sinopsis Tari Kreasi', lomba: 'tari', tipe: 'pdf', maks: 5 * 1048576, format: 'PDF · maks. 5 MB', petunjuk: 'Sinopsis/makna Tari Kreasi untuk dibaca juri (penilaian Literasi Budaya: relevansi sinopsis dengan pertunjukan). Maksimal 150 kata, satu halaman PDF, memuat judul tarian dan nama pangkalan.' },
+  final_audio_semaphore: { nama: 'Audio Parade Dance Semaphore', lomba: 'semaphore', tipe: 'mp3', maks: 30 * 1048576, format: 'MP3 · maks. 30 MB', petunjuk: 'Musik pengiring Parade Dance Semaphore untuk diputar operator di panggung (MP3).' },
+  final_canva_poster: { nama: 'Link Canva Poster Digital Budaya', lomba: 'poster', tipe: 'link', format: 'Tautan Canva', petunjuk: 'Tautan file kerja Canva poster final (akses "Siapa saja yang memiliki link dapat melihat"). Satu tautan per pangkalan; tulis Putra/Putri di catatan bila berbeda.' },
+  final_ppt_presentasi: { nama: 'PowerPoint Presentasi Budaya (PDF)', lomba: 'presentasi', tipe: 'pdf', maks: 30 * 1048576, format: 'PDF · maks. 30 MB', petunjuk: 'Slide presentasi babak final yang sudah diekspor ke PDF. Putra dan Putri boleh digabung dalam satu PDF.' },
+};
+export const BERKAS_FINAL_MAKS = 80 * 1048576;
+export function berkasFinalUntuk(ikut) {
+  const set = new Set(ikut || []);
+  return Object.entries(BERKAS_FINAL).filter(([, v]) => set.has(v.lomba)).map(([k, v]) => ({ k, ...v, final: true, wajib: true }));
+}
+export const BERKAS_SEMUA = [...Object.entries(BERKAS_JENIS).map(([k, v]) => ({ k, ...v })), ...Object.entries(BERKAS_FINAL).map(([k, v]) => ({ k, ...v, final: true }))];
 
 export const LOMBA_MAP = new Map(LOMBA.map((l) => [l.slug, l]));
 export const KATEGORI_LABEL = { tim: 'Tim', putra: 'Putra', putri: 'Putri' };

@@ -152,3 +152,33 @@ body[data-v='skor'] .ly-strip { display: none; }
 .lk-n { font-family: var(--display); font-size: 2.6vw; text-align: right; font-variant-numeric: tabular-nums; }
 .lk-ok { color: #5ce69a; font-size: 2.4vw; font-weight: 800; }
 .lk-kosong { color: #cfc7ee; font-size: 1.6vw; }
+
+/* ---- Peringkat langsung (final Lantara) ---- */
+.v-pr { display: grid; grid-template-rows: auto 1fr; gap: 1vw; min-height: 0; }
+.pr-hero { display: flex; align-items: baseline; gap: 1.4vw; padding: .6vw 1.4vw; border: 2px solid rgba(255,255,255,.12); border-radius: 1vw; background: rgba(255,255,255,.04); }
+.pr-hero .ps-lbl { margin: 0; font-size: 1.3vw; color: rgba(255,255,255,.75); text-transform: uppercase; letter-spacing: .12em; }
+.pr-hero .ps-num { font-family: var(--mono); font-weight: 700; font-size: 3.4vw; color: var(--emas); line-height: 1; font-variant-numeric: tabular-nums; }
+.pr-hero .ps-sub { margin: 0 0 0 auto; font-size: 1.2vw; color: rgba(255,255,255,.7); }
+.pr-cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2vw; min-height: 0; }
+.pr-ind, .pr-pk { min-height: 0; display: flex; flex-direction: column; gap: .6vw; }
+.pr-list, .pr-pklist { align-content: start; list-style: none; margin: 0; padding: 0; display: grid; gap: .35vw; }
+.pr-list li { display: grid; grid-template-columns: 2.6vw 1fr 5vw 1.4vw; gap: .8vw; align-items: center; padding: .3vw .9vw; border-radius: .7vw; background: rgba(255,255,255,.06); animation: fade .4s; }
+.pr-list li.prp { background: rgba(242,118,28,.22); }
+.pr-list li.prp1 { background: linear-gradient(90deg, rgba(255,196,0,.35), rgba(255,196,0,.08)); }
+.pr-no, .pr-pkno { font-family: var(--display); font-weight: 800; font-size: 1.5vw; text-align: center; color: var(--emas); }
+.pr-main, .pr-pkmain { min-width: 0; display: grid; gap: .15vw; }
+.pr-line { display: flex; align-items: baseline; gap: .8vw; min-width: 0; }
+.pr-line small { flex: 1; }
+.pr-main b { font-size: 1.25vw; flex: none; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-main small, .pr-pkmain small { font-size: .95vw; color: rgba(255,255,255,.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-bar, .pr-pkbar { height: .3vw; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; }
+.pr-bar i, .pr-pkbar i { display: block; height: 100%; background: var(--jingga); transition: width .6s var(--ease); }
+.pr-s { font-family: var(--display); font-size: 1.8vw; text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+.pr-top { color: var(--emas); font-size: 1.3vw; text-align: center; }
+.pr-pklist li { display: grid; grid-template-columns: 3.4vw 1fr 8vw; gap: 1vw; align-items: center; padding: 1vw 1.2vw; border-radius: 1vw; background: rgba(255,255,255,.07); border: 2px solid transparent; animation: fade .4s; }
+.pr-pklist li.lead { border-color: var(--emas); background: rgba(255,196,0,.12); }
+.pr-pkno { font-size: 2.6vw; }
+.pr-pkmain b { font-family: var(--display); font-size: 1.8vw; text-transform: uppercase; line-height: 1.05; }
+.pr-pkbar { height: .5vw; margin-top: .3vw; }
+.pr-pkbar i { background: linear-gradient(90deg, var(--jingga), var(--emas)); }
+.pr-pks { font-family: var(--display); font-size: 3.4vw; color: var(--emas); text-align: right; line-height: 1; font-variant-numeric: tabular-nums; }
