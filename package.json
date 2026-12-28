@@ -1,7 +1,7 @@
 {
   "name": "laga-nalar-lantara",
   "version": "1.0.0",
-  "description": "CBT Laga Nalar Lantara (Cerdas Lantara) — Tahap Penyisihan Online LKPT 2026",
+  "description": "Portal lomba LKPT 2026: pendaftaran, pengumpulan karya, CBT Laga Nalar, dan layar proyektor",
   "type": "module",
   "private": true,
   "engines": {
@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning scripts/uji-semua.js",
     "uji-beban": "node --disable-warning=ExperimentalWarning scripts/uji-beban.js",
     "demo": "node --disable-warning=ExperimentalWarning scripts/siapkan-demo.js",
     "reset-sandi": "node --disable-warning=ExperimentalWarning scripts/reset-sandi.js"

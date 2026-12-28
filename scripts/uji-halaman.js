@@ -65,7 +65,7 @@ for (const vp of ['hp', 'laptop']) {
   // --- pembina
   const pb = await ctxFor(vp, 'pembina');
   await pb.page.goto(BASE + '/'); await pb.page.fill('#kode', pk.kode); await pb.page.fill('#pin', pk.pin); await pb.page.click('#loginBtn');
-  await pb.page.waitForURL('**/portal**'); await pb.page.waitForSelector('.adm-item');
+  await pb.page.waitForURL('**/portal**'); await pb.page.waitForSelector('.adm-item:visible');
   await periksa(pb, 'portal pendaftaran');
   if (vp === 'hp') {
     // unggah berkas: pdf sah, foto sah, berkas palsu ditolak

@@ -65,6 +65,12 @@ r = await adm.f('GET', '/api/panitia/ekspor/karya-poster.csv'); cek('ekspor kary
 r = await adm.f('GET', '/api/panitia/ekspor/akun-pangkalan.csv'); cek('ekspor akun pangkalan', r.s === 200 && String(r.j).includes(A1.kode));
 // login salah
 r = await new Jar().f('POST', '/api/masuk', { kode: A1.kode, pin: '000000' }); cek('pin salah 401', r.s === 401);
+r = await adm.f('GET', '/api/panitia/log?n=50'); cek('login gagal tercatat', r.j.some((x) => x.jenis === 'masuk-gagal' && x.detail.includes(A1.kode)), JSON.stringify(r.j).slice(0, 200));
+r = await new Jar().f('POST', '/api/masuk', { kode: 'PK999', pin: '000000' }); cek('kode tidak dikenal 401', r.s === 401);
+// berkas final Presentasi: slot putra dan putri terpisah, dihitung satu syarat
+r = await adm.f('POST', '/api/panitia/pangkalan', { nama: 'SMAN Uji 3', lomba: ['presentasi'] }); const A3 = r.j; const pk3 = new Jar();
+await pk3.f('POST', '/api/masuk', { kode: A3.kode, pin: A3.pin }); r = await pk3.f('GET', '/api/pk/saya'); const slot = (r.j.berkasFinal || []).filter((b) => b.lomba === 'presentasi');
+cek('slot presentasi putra & putri', slot.map((b) => b.k).join() === 'final_ppt_presentasi_putra,final_ppt_presentasi_putri' && slot.every((b) => b.opsional && b.grup === 'ppt_presentasi'), JSON.stringify(slot).slice(0, 200));
 // peserta pangkalan non-lantara tidak bisa login (hapus lantara dari A2 lalu coba)
 r = await adm.f('PUT', '/api/panitia/pangkalan/' + A2.id, { lomba: ['tari'] }); cek('Lantara tak bisa dicabut dari pangkalan berpeserta', r.s === 409, r.s);
 console.log(`\n  ${ok} lulus, ${gagal} gagal`); process.exit(gagal ? 1 : 0);

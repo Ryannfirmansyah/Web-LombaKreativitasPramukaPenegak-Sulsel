@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { LOMBA, berkasUntuk } from '../src/lomba.js';
+import { LOMBA, BERKAS_SEMUA, defaultCfg, berkasUntuk } from '../src/lomba.js';
 const BASE = process.argv[2] || 'http://localhost:3921'; const SANDI = process.argv[3]; const DATA = process.argv[4];
 if (!SANDI || !DATA) { console.log('Pakai: node scripts/uji-simulasi.js <base> <sandi> <folder-data>'); process.exit(2); }
 let ok = 0, gagal = 0;
@@ -31,6 +31,7 @@ const files = () => (fs.existsSync(path.join(DATA, 'berkas')) ? fs.readdirSync(p
 
 const adm = new Jar();
 let r = await adm.f('POST', '/api/panitia/masuk', { sandi: SANDI }); cek('admin masuk', r.s === 200, JSON.stringify(r.j));
+const SOAL_AWAL = (await adm.f('GET', '/api/panitia/soal?paket=resmi')).j.length;
 // bersihkan lebih dulu agar hasil deterministik
 r = await adm.f('POST', '/api/panitia/reset', { konfirmasi: 'RESET', mode: 'total' }); cek('reset awal', r.s === 200, JSON.stringify(r.j));
 
@@ -77,7 +78,7 @@ for (const l of LOMBA) {
   cek('semua baris admin punya mandat ' + l.slug, r.j.rows.every((x) => x.berkas.surat_mandat && x.berkas.surat_mandat.status === 'menunggu'));
   if (!l.cbt) { r = await adm.f('GET', '/api/panitia/karya?lomba=' + l.slug); cek('karya rows ' + l.slug, r.s === 200 && r.j.rows.length === exp, `${r.j.rows?.length} vs ${exp}`); }
 }
-r = await adm.f('GET', '/api/panitia/berkas'); cek('admin berkas semua pangkalan', r.j.rows.length === 64 && r.j.jenis.length === 8, String(r.j.rows.length));
+r = await adm.f('GET', '/api/panitia/berkas'); cek('admin berkas semua pangkalan', r.j.rows.length === 64 && r.j.jenis.length === BERKAS_SEMUA.length, `${r.j.rows.length} baris, ${r.j.jenis.length} jenis`);
 r = await adm.f('GET', '/api/panitia/lomba'); for (const l of r.j.lomba) cek('ringkasan ikut ' + l.slug, l.ikut === made.filter((m) => m.sub.includes(l.slug)).length);
 // peserta Lantara hanya ada pada pangkalan Lantara
 r = await adm.f('GET', '/api/panitia/peserta'); const pesertaPk = new Set(r.j.rows.map((x) => x.pangkalan_id));
@@ -217,9 +218,9 @@ for (const l of LOMBA) { r = await adm.f('GET', '/api/panitia/berkas?lomba=' + l
 cek('folder berkas kosong', files().length === 0, String(files().length));
 r = await adm.f('GET', '/api/panitia/log?n=50'); cek('log hanya catatan reset', r.j.length === 1 && r.j[0].jenis === 'reset' && r.j[0].detail === 'TOTAL', JSON.stringify(r.j).slice(0, 200));
 r = await adm.f('GET', '/api/panitia/pengaturan'); cek('pengumuman & jadwal bersih', !r.j.pengumuman && !r.j.mulai, JSON.stringify({ p: r.j.pengumuman, m: r.j.mulai }));
-r = await adm.f('GET', '/api/panitia/lomba'); cek('cfg lomba default', r.j.cfg.poster.buka === null && r.j.cfg.poster.min_like === null && r.j.cfg.semaphore.min_like === 300 && !r.j.cfg.semaphore.kunci, JSON.stringify(r.j.cfg.poster));
+r = await adm.f('GET', '/api/panitia/lomba'); cek('cfg lomba default', r.j.cfg.poster.buka === null && r.j.cfg.poster.min_like === null && r.j.cfg.semaphore.min_like === defaultCfg().semaphore.min_like && !r.j.cfg.semaphore.kunci, JSON.stringify(r.j.cfg.poster));
 cek('ringkasan semua 0', r.j.lomba.every((l) => l.ikut === 0 && Object.values(l.status).every((v) => v === 0) && Object.values(l.adm).every((v) => v === 0)));
-r = await adm.f('GET', '/api/panitia/soal?paket=resmi'); cek('bank soal tetap', r.s === 200 && r.j.length > 50, String(r.j.length));
+r = await adm.f('GET', '/api/panitia/soal?paket=resmi'); cek('bank soal tetap', r.s === 200 && r.j.length === SOAL_AWAL && SOAL_AWAL > 0, String(r.j.length));
 r = await adm.f('GET', '/api/panitia/lomba'); cek('admin tetap login', r.s === 200);
 // cookie lama tidak berlaku bagi pangkalan baru
 r = await adm.f('POST', '/api/panitia/pangkalan', { nama: 'Pangkalan Baru', lomba: ['lantara'], peserta: ['Satu', 'Dua'] }); const PB = r.j; cek('kode mulai dari PK001 lagi', PB.kode === 'PK001', PB.kode);
