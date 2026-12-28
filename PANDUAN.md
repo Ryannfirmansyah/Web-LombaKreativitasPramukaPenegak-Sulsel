@@ -1,6 +1,10 @@
-# Laga Nalar Lantara — Platform Lomba LKPT 2026
+# Panduan Panitia: Portal Lomba LKPT 2026
 
-Platform untuk **seluruh cabang LKPT 2026**: CBT **Laga Nalar Lantara** (penyisihan online + final Gelanggang Nalar) serta pengumpulan karya dan pemantauan like Instagram untuk Semaphore, Tari Kreasi, Scoutpreneur, Presentasi, dan Poster. Aturan juknis Lantara yang diterapkan:
+Platform untuk **seluruh cabang LKPT 2026**: ujian **Laga Nalar Lantara** (CBT dan final Gelanggang Nalar) serta pengumpulan karya dan pemantauan like Instagram untuk Semaphore, Tari Kreasi, Scoutpreneur, Presentasi, dan Poster.
+
+Platform mendukung dua cara pelaksanaan Lantara: **penyisihan online** dari daerah masing-masing, atau **langsung babak final di lokasi**. LKPT 2026 memakai cara kedua (lihat [bagian 8](#8-final-laga-nalar-lantara-di-lokasi)).
+
+Aturan juknis Lantara yang diterapkan:
 
 | Ketentuan juknis | Penerapan di platform |
 |---|---|
@@ -15,7 +19,7 @@ Platform untuk **seluruh cabang LKPT 2026**: CBT **Laga Nalar Lantara** (penyisi
 
 ## 1. Menjalankan
 
-**Syarat:** Node.js versi 22.13 atau lebih baru (laptop ini sudah memakai v22.20). Tidak perlu `npm install` karena platform tidak memakai paket tambahan.
+**Syarat:** Node.js versi 22.13 atau lebih baru. Tidak perlu `npm install` karena platform tidak memakai paket tambahan.
 
 1. Klik dua kali **`Jalankan Server.bat`**.
 2. Buka **http://localhost:3000/panitia**. Kata sandi awal ada di `data/KATA-SANDI-PANITIA.txt`. Segera ganti di menu *Jadwal & pengaturan → Keamanan* (berkasnya terhapus otomatis setelah diganti).
@@ -25,7 +29,7 @@ Data tersimpan di `data/lantara.db`. Selama ujian berlangsung, database dicadang
 
 ## 2. Agar peserta bisa mengakses dari rumah
 
-Peserta penyisihan berada di daerah masing-masing, jadi server harus punya **alamat internet publik dengan HTTPS**. Ada dua pilihan:
+Bila peserta mengerjakan dari daerah masing-masing, server harus punya **alamat internet publik dengan HTTPS**. Ada dua pilihan:
 
 **A. VPS (paling aman untuk hari H, disarankan).** Sewa VPS di Indonesia, misalnya Biznet Gio, IDCloudHost, atau Niagahoster (±Rp50–100 ribu per bulan, 1 vCPU / 1 GB sudah cukup).
 ```bash
@@ -38,6 +42,7 @@ sudo cp deploy/Caddyfile /etc/caddy/Caddyfile   # ganti nama domain di dalamnya
 sudo systemctl restart caddy
 cat /opt/lantara/data/KATA-SANDI-PANITIA.txt
 ```
+Langkah di atas juga bisa dijalankan otomatis: `Pindah ke VPS.bat` dari Windows, atau `sudo bash deploy/vps/pasang.sh <domain>` di VPS. Skrip mencadangkan data lama lebih dulu dan aman diulang untuk memperbarui kode.
 
 **B. Laptop + Cloudflare Tunnel (gratis).** Pakai bila tidak ada VPS. Pasang `cloudflared`, lalu buat *named tunnel* ke `http://localhost:3000` dengan domain sendiri. Quick tunnel (`trycloudflare.com`) hanya cocok untuk uji coba, karena alamatnya berubah setiap kali dijalankan. Syarat laptop: charger tersambung, mode sleep dimatikan, internet stabil, dan upload ≥ 10 Mbps.
 
@@ -48,9 +53,9 @@ Setelah alamat publik tersedia, isi di **Pengaturan → Alamat situs untuk peser
 `Uji Beban.bat` (atau `npm run uji-beban -- --peserta 1000`) menjalankan server terpisah dengan data sementara, lalu mensimulasikan peserta yang masuk, menunggu, mulai serentak, menjawab, dan mengirim. Data asli tidak tersentuh.
 
 Hasil uji di mesin pengembangan:
-- **1000 peserta serentak**: 36.627 permintaan, **0 galat**, latensi p50 1 ms, p95 4 ms, p99 67 ms.
+- **1000 peserta serentak**: 18.166 permintaan, **0 galat**, latensi p50 0,9 ms, p95 2,7 ms, p99 11,5 ms (29 Des 2026).
 - Ke-1.000 peserta masuk soal pada detik yang sama.
-- 200 peserta yang tidak menekan "kirim" ditutup otomatis oleh server.
+- Peserta yang tidak menekan "kirim" ditutup otomatis oleh server.
 
 Mengapa server tidak tumbang saat dipakai bersamaan:
 - **Paket soal diunduh lebih dulu di ruang tunggu dalam keadaan terenkripsi** (AES-256-GCM). Pada detik mulai, peserta hanya mengambil kunci yang ukurannya sangat kecil, sehingga tidak ada lonjakan unduhan besar. Kunci jawaban tidak pernah dikirim ke perangkat peserta.
@@ -62,7 +67,7 @@ Bottleneck sebenarnya adalah **bandwidth upload server**. Pada pemuatan pertama,
 ## 4. Alur kerja panitia
 
 **Persiapan (H-7 s.d. H-1)**
-1. *Bank soal*: 100 soal dan kuncinya sudah dimuat dari berkas PJ lomba. Periksa kembali; soal bisa diubah, diimpor, atau diekspor lewat CSV.
+1. *Bank soal*: repositori ini hanya memuat 12 soal contoh. Isi dengan soal lomba lewat impor CSV atau ganti `data/soal-awal.json` sebelum server pertama kali dijalankan, lalu periksa kembali kuncinya.
 2. *Pangkalan & akun*: tiap pangkalan punya akun sendiri (kode PKxxx + PIN) dan memilih/ditetapkan cabang yang diikuti. Cabang yang tidak diikuti terkunci di portal pangkalan. Peserta Lantara: impor CSV dari Google Form pendaftaran (kolom `pangkalan, gudep, asal, pembina, nama`) atau tambah manual. Kode dan PIN dibuat otomatis.
 3. Cetak **kartu login peserta** (12 kartu per A4) dan **kartu akun pangkalan** (kode PKxxx + PIN 6 digit untuk pembina). Pakta Integritas dikirim dari berkas templat terpisah.
 4. **Simulasi** (sangat disarankan, sesuai catatan rapat): ubah mode ke *Simulasi* (10 soal latihan), atur jadwal, lalu minta peserta mencoba. Setelah selesai: *Reset semua sesi*, kemudian kembalikan mode ke *Resmi*.
@@ -97,7 +102,17 @@ Alur: isi Google Form penjaringan awal → gabung grup WA calon peserta → jukl
 - Data lama (berkas per cabang) dimigrasi otomatis saat server dijalankan: per jenis berkas dipilih yang sudah *sesuai*, lalu yang terbaru; cadangan database dibuat lebih dulu.
 - Berkas disimpan di folder `data/berkas/` dengan nama acak, hanya bisa diunduh oleh pemilik dan panitia.
 
-## 4d. Reset
+## 4d. Berkas babak final
+
+- Finalis mengunggah berkas babak final di tab **Berkas Final** portal pangkalan. Daftarnya mengikuti cabang yang diikuti.
+- **Presentasi Budaya** punya dua slot PowerPoint (PDF): **putra** dan **putri**. Pangkalan yang hanya ikut satu kategori cukup mengisi slot itu; slot lain bertanda "kirim bila ikut" dan tidak dihitung kurang.
+
+## 4e. Log percobaan masuk
+
+- Kode atau PIN yang salah dicatat di log sebagai `masuk-gagal`, dan kode yang terkunci karena terlalu banyak salah sebagai `masuk-terkunci`. Pakai catatan ini untuk membantu pembina yang tidak bisa masuk.
+- Setelah 8 kali PIN salah, kode terkunci sementara sekitar 10 menit. Panitia bisa membuatkan PIN baru.
+
+## 4f. Reset
 
 - **Reset semua sesi ujian**: hanya jawaban/status ujian dihapus (akun dan data tetap). Untuk selesai simulasi.
 - **RESET TOTAL** (Pengaturan → Zona berbahaya): menghapus semua pangkalan, peserta, jawaban, karya & like, berkas unggahan, log, jadwal, pengumuman, serta status layar/final. Yang tetap: kata sandi panitia, bank soal, aturan lomba. Cadangan otomatis dibuat di `data/cadangan/` sebelum reset (hapus folder itu secara manual bila data lama juga harus hilang).
@@ -116,7 +131,7 @@ Alur: isi Google Form penjaringan awal → gabung grup WA calon peserta → jukl
 
 1. **Juknis tidak konsisten antarversi.** `PETUNJUK TEKNIS … (REVISI).docx` menyebut **5 finalis & Top 8**, sedangkan `… rev.pdf` menyebut **3 finalis** dan tabelnya bertuliskan "Top 10". Platform memakai 5 dan Top 8; keduanya bisa diubah di Pengaturan.
 2. **Bobot nilai.** Saat ini setiap soal benar bernilai 1 (skor maksimal 100), sedangkan salah atau kosong bernilai 0. Bobot per tingkat (Mudah/Sedang/Sulit) bisa diubah.
-3. **Komposisi soal.** Berkas soal menyebut tingkat *Sedang* untuk semifinal dan *Sulit* untuk final/rebutan, tetapi juknis penyisihan memakai 100 soal dalam 60 menit. Saat ini ke-100 soal aktif; soal yang tidak dipakai di penyisihan bisa dinonaktifkan.
+3. **Komposisi soal.** Berkas soal menyebut tingkat *Sedang* untuk semifinal dan *Sulit* untuk final/rebutan, tetapi juknis memakai 100 soal dalam 60 menit. Soal yang tidak dipakai bisa dinonaktifkan di Bank soal.
 4. **Kerahasiaan berkas.** `data/soal-awal.json` dan database berisi kunci jawaban. Jangan bagikan folder ini; yang dapat diakses publik hanya folder `public/`.
 
 ## 7. Struktur
@@ -129,14 +144,15 @@ src/final.js         logika 3 babak Gelanggang Nalar
 src/lomba.js         definisi 6 cabang, isian, validasi karya
 src/ig.js            pembaca like Instagram (best-effort)
 public/              halaman peserta (/), ruang ujian (/ujian), panel (/panitia), layar (/layar), cetak (/cetak)
-data/soal-awal.json  100 soal + kunci (diimpor sekali saat database baru dibuat)
+data/soal-awal.json  12 soal contoh + kunci (diimpor sekali saat database baru dibuat)
 data/soal-simulasi.json  10 soal latihan
+scripts/uji-semua.js seluruh uji API pada server sementara (npm test)
 scripts/uji-beban.js simulasi beban
-scripts/uji-e2e.js, uji-simulasi.js, uji-acak.js  uji alur, matriks cabang/berkas/reset, dan fuzz (jalankan HANYA pada server uji bersandi sementara)
+scripts/uji-*.js     uji satuan; jalankan HANYA pada server uji, bukan server lomba
 deploy/              contoh systemd + Caddy (HTTPS)
 ```
 
-## Final Laga Nalar Lantara di lokasi (pembaruan 15 Des 2026)
+## 8. Final Laga Nalar Lantara di lokasi
 
 Lantara langsung babak final: 100 soal dikerjakan serentak di lokasi. Halaman peserta, juknis cabang, dan lembar rekap sudah memakai istilah final.
 
