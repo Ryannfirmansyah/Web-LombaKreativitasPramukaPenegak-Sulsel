@@ -31,9 +31,13 @@ siapkan_sistem() {
   timedatectl set-timezone Asia/Makassar 2>/dev/null || ln -sf /usr/share/zoneinfo/Asia/Makassar /etc/localtime
 
   info "Memasang paket dasar"
-  apt-get update -y
-  apt-get install -y curl ca-certificates gnupg ufw sqlite3 tar \
-    debian-keyring debian-archive-keyring apt-transport-https
+  if command -v curl >/dev/null && command -v gpg >/dev/null && command -v ufw >/dev/null && command -v sqlite3 >/dev/null; then
+    info "Paket dasar sudah terpasang, dilewati"
+  else
+    apt-get update -y || info "apt-get update sebagian gagal (mirror Ubuntu), lanjut dengan indeks lama"
+    apt-get install -y curl ca-certificates gnupg ufw sqlite3 tar \
+      debian-keyring debian-archive-keyring apt-transport-https
+  fi
 
   local ram; ram="$(free -m | awk '/^Mem:/{print $2}')"
   if [ "${ram:-0}" -lt 1900 ] && [ -z "$(swapon --show --noheadings)" ]; then

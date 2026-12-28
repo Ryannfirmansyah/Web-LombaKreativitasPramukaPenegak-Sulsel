@@ -198,7 +198,8 @@
     };
     function draw() {
       const mine = new Map(S.berkas.map((x) => [x.jenis, x])); const list = S.berkasFinal || [];
-      const ada = list.filter((b) => mine.has(b.k)).length; const tutup = lewat();
+      const unit = new Map(); for (const b of list) { if (b.lama) continue; const g = b.grup || b.k; unit.set(g, (unit.get(g) || false) || mine.has(b.k)); }
+      const ada = [...unit.values()].filter(Boolean).length; const total = unit.size; const tutup = lewat();
       const items = list.map((b) => {
         const f = mine.get(b.k); const kunci = f?.status === 'sesuai' || tutup; let act;
         if (b.tipe === 'link') {
@@ -213,13 +214,13 @@
         }
         const l = S.lomba.find((x) => x.slug === b.lomba);
         return h('div.adm-item' + (f ? '.ada' : '') + (f?.status === 'revisi' ? '.revisi' : ''), { 'data-jenis': b.k },
-          h('div.adm-main', h('div.adm-title', h('b', b.nama), h('span.chip.chip-abu', (l?.ikon || '') + ' ' + (l?.singkat || b.lomba)), f ? h('span.chip.chip-' + BST[f.status][1], BST[f.status][0]) : h('span.chip.chip-merah', 'Belum dikirim')),
+          h('div.adm-main', h('div.adm-title', h('b', b.nama), h('span.chip.chip-abu', (l?.ikon || '') + ' ' + (l?.singkat || b.lomba)), f ? h('span.chip.chip-' + BST[f.status][1], BST[f.status][0]) : b.lama ? null : b.opsional ? h('span.chip.chip-abu', 'Kirim bila ikut') : h('span.chip.chip-merah', 'Belum dikirim'), b.lama ? h('span.chip.chip-abu', 'Versi lama') : null),
             h('small.hint', b.petunjuk + ' Format: ' + b.format + '.'),
             f ? h('small.adm-file', h('a', { href: b.tipe === 'link' ? f.nama_asli : `/api/pk/berkas/${f.id}/unduh`, target: '_blank', rel: 'noopener' }, b.tipe === 'link' ? 'Buka tautan' : f.nama_asli), b.tipe === 'link' ? '' : ` · ${ukuran(f.ukuran)}`, ` · dikirim ${L.fmtJam(f.diunggah)} WITA`) : null,
             f?.status === 'revisi' && f.catatan ? h('div.pt-note', h('b', 'Catatan panitia'), h('p', f.catatan)) : null),
           act);
       });
-      fill(box, h('div.kf-head', h('h3', 'Berkas babak final'), h('span.chip.chip-' + (ada === list.length ? 'hijau' : 'nila'), `${ada}/${list.length} terkirim`)),
+      fill(box, h('div.kf-head', h('h3', 'Berkas babak final'), h('span.chip.chip-' + (ada === total ? 'hijau' : 'nila'), `${ada}/${total} terkirim`)),
         h('p.pt-banner.' + (tutup ? 'bad' : 'soon'), tutup ? 'Batas pengiriman berkas babak final sudah lewat. Hubungi panitia bila ada kendala.' : `Kirim berkas di bawah paling lambat ${S.finalTutup ? L.fmtLengkap(S.finalTutup) : 'sebelum babak final'}. Berkas dipakai operator dan dewan juri saat babak final 18–20 Desember 2026 di Benteng Somba Opu.`),
         list.length ? items : h('p.small', 'Pangkalan Anda tidak mengikuti cabang yang memerlukan berkas babak final.'));
     }

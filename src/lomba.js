@@ -42,7 +42,7 @@ export const LOMBA = [
     kolaborator: KOLAB, tagar: ['#DanceSemaphorePenegak', '#PeloporBudayaMuda', '#pramukaindonesia', '#kemenkebud', '#unhas'],
     captionWajib: ['nama pangkalan', 'judul/tema tarian'],
     captionLarang: 'Dilarang menuliskan bocoran kalimat sandi Semaphore di caption.',
-    min_like: 300, engagement: true,
+    min_like: null, engagement: true,
     anggota: { min: 5, maks: 6, label: 'Anggota regu (5–6 orang)' },
     isian: [
       { k: 'judul', label: 'Judul / tema tarian', jenis: 'teks', wajib: true, maks: 120 },
@@ -71,7 +71,7 @@ export const LOMBA = [
     kriteria: ['Keterlibatan Publik (jumlah like, diisi panitia)', 'Koreografi & Eksplorasi Budaya', 'Wiraga & Wirama', 'Wirasa & Penjiwaan', 'Tata Busana, Rias & Properti'],
     kolaborator: KOLAB, tagar: TAGAR_UMUM,
     captionWajib: ['judul tarian', 'sinopsis/makna tarian (maks. 150 kata)', 'kredit musik bila memakai karya pihak lain'],
-    min_like: 300, engagement: true,
+    min_like: null, engagement: true,
     anggota: { min: 3, maks: 5, label: 'Nama penari (3–5 orang)' },
     isian: [
       { k: 'judul', label: 'Judul tarian', jenis: 'teks', wajib: true, maks: 120 },
@@ -202,12 +202,14 @@ export const BERKAS_FINAL = {
   final_sinopsis_tari: { nama: 'Sinopsis Tari Kreasi', lomba: 'tari', tipe: 'pdf', maks: 5 * 1048576, format: 'PDF · maks. 5 MB', petunjuk: 'Sinopsis/makna Tari Kreasi untuk dibaca juri (penilaian Literasi Budaya: relevansi sinopsis dengan pertunjukan). Maksimal 150 kata, satu halaman PDF, memuat judul tarian dan nama pangkalan.' },
   final_audio_semaphore: { nama: 'Audio Parade Dance Semaphore', lomba: 'semaphore', tipe: 'mp3', maks: 30 * 1048576, format: 'MP3 · maks. 30 MB', petunjuk: 'Musik pengiring Parade Dance Semaphore untuk diputar operator di panggung (MP3).' },
   final_canva_poster: { nama: 'Link Canva Poster Digital Budaya', lomba: 'poster', tipe: 'link', format: 'Tautan Canva', petunjuk: 'Tautan file kerja Canva poster final (akses "Siapa saja yang memiliki link dapat melihat"). Satu tautan per pangkalan; tulis Putra/Putri di catatan bila berbeda.' },
-  final_ppt_presentasi: { nama: 'PowerPoint Presentasi Budaya (PDF)', lomba: 'presentasi', tipe: 'pdf', maks: 30 * 1048576, format: 'PDF · maks. 30 MB', petunjuk: 'Slide presentasi babak final yang sudah diekspor ke PDF. Putra dan Putri boleh digabung dalam satu PDF.' },
+  final_ppt_presentasi_putra: { nama: 'PowerPoint Presentasi Budaya PUTRA (PDF)', lomba: 'presentasi', tipe: 'pdf', maks: 30 * 1048576, format: 'PDF · maks. 30 MB', petunjuk: 'Slide presentasi babak final kategori PUTRA yang sudah diekspor ke PDF. Kosongkan bila pangkalan tidak mengirim presentasi Putra.', opsional: true, grup: 'ppt_presentasi' },
+  final_ppt_presentasi_putri: { nama: 'PowerPoint Presentasi Budaya PUTRI (PDF)', lomba: 'presentasi', tipe: 'pdf', maks: 30 * 1048576, format: 'PDF · maks. 30 MB', petunjuk: 'Slide presentasi babak final kategori PUTRI yang sudah diekspor ke PDF. Kosongkan bila pangkalan tidak mengirim presentasi Putri.', opsional: true, grup: 'ppt_presentasi' },
 };
 export const BERKAS_FINAL_MAKS = 80 * 1048576;
-export function berkasFinalUntuk(ikut) {
-  const set = new Set(ikut || []);
-  return Object.entries(BERKAS_FINAL).filter(([, v]) => set.has(v.lomba)).map(([k, v]) => ({ k, ...v, final: true, wajib: true }));
+export function berkasFinalUntuk(ikut, punya) {
+  const set = new Set(ikut || []); const ada = new Set(punya || []);
+  // slot "lama" hanya tampil bila pangkalan sudah pernah mengunggahnya (agar berkas lama tetap terlihat/dapat dihapus)
+  return Object.entries(BERKAS_FINAL).filter(([k, v]) => set.has(v.lomba) && (!v.lama || ada.has(k))).map(([k, v]) => ({ k, ...v, final: true, wajib: !v.opsional && !v.lama }));
 }
 export const BERKAS_SEMUA = [...Object.entries(BERKAS_JENIS).map(([k, v]) => ({ k, ...v })), ...Object.entries(BERKAS_FINAL).map(([k, v]) => ({ k, ...v, final: true }))];
 

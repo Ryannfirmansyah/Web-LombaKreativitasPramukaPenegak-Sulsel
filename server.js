@@ -192,7 +192,8 @@ const lombaDari = (k) => String(k?.lomba || '').split(',').filter((x) => LOMBA_M
 route('POST', '/api/masuk', async (req, res, { body }) => {
   const ip = clientIp(req); const kode = normKode(body.kode); const pin = String(body.pin || '').replace(/\D/g, '');
   if (loginFailIp.peek(ip) >= 60) err(429, 'Terlalu banyak percobaan gagal dari jaringan ini. Tunggu beberapa menit.');
-  if (loginFailKode.peek(kode) >= 8) err(429, 'Terlalu banyak PIN salah untuk kode ini. Tunggu 10 menit atau hubungi panitia.');
+  const ket = () => `${String(kode).slice(0, 16)} (${ip}, ${String(req.headers['user-agent'] || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 60)})`;
+  if (loginFailKode.peek(kode) >= 8) { store.log(null, 'masuk-terkunci', ket()); err(429, 'Terlalu banyak PIN salah untuk kode ini. Tunggu 10 menit atau hubungi panitia.'); }
   const p = qPesertaKode.get(kode);
   if (p && p.pin === pin) {
     loginFailKode.clear(kode);
@@ -216,6 +217,7 @@ route('POST', '/api/masuk', async (req, res, { body }) => {
     return { tipe: 'pangkalan', nama: k.nama };
   }
   loginFailKode.hit(kode); loginFailIp.hit(ip);
+  store.log(null, 'masuk-gagal', (k ? 'PIN salah · ' : p ? 'PIN peserta salah · ' : 'kode tidak dikenal · ') + ket());
   err(401, 'Kode atau PIN tidak cocok. Periksa kembali kartu akun Anda.');
 });
 route('POST', '/api/keluar', (req, res) => { res.setHeader('Set-Cookie', [cookie('lnl_p', '', { maxAge: 0 }), cookie('lnl_k', '', { maxAge: 0 })]); return { ok: true }; });
@@ -679,7 +681,7 @@ function pkView(k) {
   const karya = db.prepare('SELECT * FROM karya WHERE pangkalan_id = ?').all(k.id).map(karyaRow);
   const cfg = cfgAll();
   return { now: now(), pangkalan: { id: k.id, nama: k.nama, gudep: k.gudep, asal: k.asal, pembina: k.pembina, kontak: k.kontak, kode: k.kode },
-    ikut: mine, lomba: lombaPublik(), karya, berkas: berkasPk(k.id), berkasJenis: berkasUntuk(mine), berkasInfo: { format: BERKAS_FORMAT, maks: BERKAS_MAKS }, berkasFinal: berkasFinalUntuk(mine), finalTutup: finalTutup(),
+    ikut: mine, lomba: lombaPublik(), karya, berkas: berkasPk(k.id), berkasJenis: berkasUntuk(mine), berkasInfo: { format: BERKAS_FORMAT, maks: BERKAS_MAKS }, berkasFinal: berkasFinalUntuk(mine, berkasPk(k.id).map((b) => b.jenis)), finalTutup: finalTutup(),
     adm: admPk(k), minLike: Object.fromEntries(LOMBA.filter((l) => !l.cbt).map((l) => [l.slug, cfg[l.slug].min_like])),
     lantara: mine.includes('lantara') ? lantaraInfo(k) : null, kontakPanitia: store.get('kontak'), pengumuman: store.get('pengumuman') };
 }
@@ -753,7 +755,7 @@ const berkasRow = (r) => ({ id: r.id, pangkalan_id: r.pangkalan_id, jenis: r.jen
 const berkasPath = (r) => path.join(BERKAS_DIR, path.basename(r.file));
 function hapusFileBerkas(rows) { for (const r of rows) { if (!r.file) continue; try { fs.rmSync(berkasPath(r), { force: true }); } catch {} } }
 const finalTutup = () => Number(store.get('berkas_final_tutup')) || 0;
-const jenisPk = (k, kode) => berkasUntuk(lombaDari(k)).find((b) => b.k === kode) || berkasFinalUntuk(lombaDari(k)).find((b) => b.k === kode);
+const jenisPk = (k, kode) => berkasUntuk(lombaDari(k)).find((b) => b.k === kode) || berkasFinalUntuk(lombaDari(k), db.prepare('SELECT jenis FROM berkas WHERE pangkalan_id = ?').all(k.id).map((r) => r.jenis)).find((b) => b.k === kode);
 function cekJendelaFinal(jenis) { if (jenis.final && finalTutup() && now() > finalTutup()) err(403, 'Batas unggah berkas babak final sudah lewat. Hubungi panitia.'); }
 const namaJenis = (k) => BERKAS_SEMUA.find((b) => b.k === k)?.nama || k;
 
@@ -875,7 +877,7 @@ A('GET', '/berkas', (req, res, { query }) => {
     const mine = all.filter((b) => b.pangkalan_id === k.id);
     const daftar = berkasUntuk(ikut);
     rows.push({ pangkalan_id: k.id, nama: k.nama, gudep: k.gudep, asal: k.asal, kode: k.kode, kontak: k.kontak, ikut,
-      berlaku: Object.fromEntries([...daftar, ...berkasFinalUntuk(ikut)].map((b) => [b.k, b.wajib ? 'wajib' : 'opsional'])),
+      berlaku: Object.fromEntries([...daftar, ...berkasFinalUntuk(ikut, mine.map((b) => b.jenis))].map((b) => [b.k, b.wajib ? 'wajib' : 'opsional'])),
       berkas: Object.fromEntries(mine.map((b) => [b.jenis, b])), adm: admRingkas(k, mine) });
   }
   return { jenis: BERKAS_SEMUA, lomba: fl, rows, now: now() };
